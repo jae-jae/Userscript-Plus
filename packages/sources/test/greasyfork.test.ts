@@ -1,5 +1,5 @@
 import type { HttpClient, HttpRequestInit, KeyValueStore, SourceContext } from '@usp/core'
-import { HttpError } from '@usp/core'
+import { HttpError, SUPPORTED_LOCALES } from '@usp/core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { builtinSources, createGreasyforkFamilySource, greasyfork, sleazyfork } from '../src/index'
 import bySiteSubset from './fixtures/by-site-subset.json'
@@ -108,7 +108,7 @@ describe('builtinSources and built-in configs', () => {
 describe('list()', () => {
   it('builds localized, encoded URLs and passes ctx.signal', async () => {
     const controller = new AbortController()
-    const url = 'https://api.greasyfork.org/zh-CN/scripts/by-site/foo%2Fbar.json?page=2'
+    const url = 'https://api.greasyfork.org/zh-CN/scripts/by-site/foo%2Fbar.json?page=2&filter_locale=0'
     const { client, requests } = createFakeHttp({ [url]: [] })
     const ctx = createContext(client, createMemoryStore(), {
       locale: 'zh-CN',
@@ -118,6 +118,28 @@ describe('list()', () => {
     const page = await greasyfork.list('foo/bar', 2, ctx)
     expect(page).toEqual({ items: [], page: 2, hasMore: false })
     expect(requests).toEqual([{ url, init: { signal: controller.signal } }])
+  })
+
+  it('includes filter_locale=0 for every supported locale', async () => {
+    const routes = Object.fromEntries(
+      SUPPORTED_LOCALES.map((locale) => [
+        `https://api.greasyfork.org/${locale}/scripts/by-site/github.com.json?page=1&filter_locale=0`,
+        [],
+      ]),
+    )
+    const { client, requests } = createFakeHttp(routes)
+
+    for (const locale of SUPPORTED_LOCALES) {
+      await greasyfork.list('github.com', 1, createContext(client, createMemoryStore(), { locale }))
+    }
+
+    expect(requests).toHaveLength(SUPPORTED_LOCALES.length)
+    for (const [i, locale] of SUPPORTED_LOCALES.entries()) {
+      const requestedUrl = new URL(requests[i]?.url ?? '')
+      expect(requestedUrl.pathname).toBe(`/${locale}/scripts/by-site/github.com.json`)
+      expect(requestedUrl.searchParams.get('page')).toBe('1')
+      expect(requestedUrl.searchParams.get('filter_locale')).toBe('0')
+    }
   })
 
   it('validates page is an integer >= 1', async () => {
@@ -132,7 +154,7 @@ describe('list()', () => {
   })
 
   it('maps real 100-item fixture and sets hasMore = true', async () => {
-    const url = 'https://api.greasyfork.org/en/scripts/by-site/github.com.json?page=1'
+    const url = 'https://api.greasyfork.org/en/scripts/by-site/github.com.json?page=1&filter_locale=0'
     const { client } = createFakeHttp({ [url]: githubPage1Fixture })
 
     const page = await greasyfork.list('github.com', 1, createContext(client))
@@ -176,8 +198,8 @@ describe('list()', () => {
   })
 
   it('sets hasMore = false when fewer than 100 items or empty page are returned', async () => {
-    const smallUrl = 'https://api.greasyfork.org/en/scripts/by-site/npmjs.com.json?page=1'
-    const emptyUrl = 'https://api.greasyfork.org/en/scripts/by-site/github.com.json?page=999'
+    const smallUrl = 'https://api.greasyfork.org/en/scripts/by-site/npmjs.com.json?page=1&filter_locale=0'
+    const emptyUrl = 'https://api.greasyfork.org/en/scripts/by-site/github.com.json?page=999&filter_locale=0'
     const { client } = createFakeHttp({
       [smallUrl]: npmjsPage1Fixture,
       [emptyUrl]: emptyPageFixture,
@@ -193,7 +215,7 @@ describe('list()', () => {
   })
 
   it('skips deleted items, invalid entries, and defends against malformed field types', async () => {
-    const url = 'https://api.greasyfork.org/en/scripts/by-site/test.example.json?page=1'
+    const url = 'https://api.greasyfork.org/en/scripts/by-site/test.example.json?page=1&filter_locale=0'
     const payload = [
       null,
       'not-an-object',
@@ -262,7 +284,7 @@ describe('list()', () => {
   })
 
   it('keeps hasMore = true when raw page has 100 items even if some are deleted', async () => {
-    const url = 'https://api.greasyfork.org/en/scripts/by-site/big.example.json?page=1'
+    const url = 'https://api.greasyfork.org/en/scripts/by-site/big.example.json?page=1&filter_locale=0'
     const payload = Array.from({ length: 100 }, (_, i) => ({
       id: i + 1,
       deleted: i === 0,
@@ -276,7 +298,7 @@ describe('list()', () => {
   })
 
   it('throws HttpError with status 0 when API returns a non-array JSON shape', async () => {
-    const url = 'https://api.greasyfork.org/en/scripts/by-site/bad.example.json?page=1'
+    const url = 'https://api.greasyfork.org/en/scripts/by-site/bad.example.json?page=1&filter_locale=0'
     const { client } = createFakeHttp({ [url]: { error: 'unexpected object' } })
 
     const err = await greasyfork.list('bad.example', 1, createContext(client)).catch((e: unknown) => e)

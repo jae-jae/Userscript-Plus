@@ -38,6 +38,7 @@ export interface ScriptSource {
 ### `list(domain, page, ctx)`
 
 - `page` is **1-based**; reject with an error if `!Number.isInteger(page) || page < 1`.
+- For Greasy Fork family sources, keep the locale path segment (`/{locale}/scripts/by-site/...`) so script names/descriptions stay localized, and pass `filter_locale=0` so the API returns all scripts instead of filtering by the path locale (our UI performs script-locale filtering itself).
 - Return `{ items, page, hasMore }`:
   - `items`: Normalized `UserScript[]` objects (`sourceId`, `id` as string, `installUrl`, `authors`, `ratings`, `createdAt`, `updatedAt`, etc.). Skip deleted or malformed entries rather than crashing.
   - `page`: The requested 1-based page number.
