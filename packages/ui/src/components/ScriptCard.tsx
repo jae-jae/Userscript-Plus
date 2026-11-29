@@ -34,12 +34,14 @@ export function ScriptCard({ script, services, sourceName, showSourceChip }: Scr
     descOverflowing.value = overflows
   }, [script.description])
 
-  const openExternal = (event: Event, url: string) => {
+  const openExternal = (event: Event, url: string | undefined) => {
     event.preventDefault()
+    if (!isSafeHttpUrl(url)) return
     services.openUrl(url)
   }
 
-  const safeScriptUrl = isSafeHttpUrl(script.url) ? script.url : '#'
+  const safeScriptUrl = isSafeHttpUrl(script.url) ? script.url : undefined
+  const safeInstallUrl = isSafeHttpUrl(script.installUrl) ? script.installUrl : undefined
   const safeSupportUrl = isSafeHttpUrl(script.supportUrl) ? script.supportUrl : undefined
 
   const dailyCompact = i18n.formatNumber(script.dailyInstalls, { compact: true })
@@ -66,18 +68,30 @@ export function ScriptCard({ script, services, sourceName, showSourceChip }: Scr
               <span class="usp-source-chip">{sourceName}</span>
             </div>
           )}
-          <a href={safeScriptUrl} class="usp-card-name" onClick={(e) => openExternal(e, script.url)}>
-            <span>{script.name}</span>
-            <ExternalLinkIcon size={13} />
-          </a>
+          {safeScriptUrl ? (
+            <a href={safeScriptUrl} class="usp-card-name" onClick={(e) => openExternal(e, safeScriptUrl)}>
+              <span>{script.name}</span>
+              <ExternalLinkIcon size={13} />
+            </a>
+          ) : (
+            <span class="usp-card-name usp-card-name--plain">{script.name}</span>
+          )}
         </div>
 
         <div class="usp-card-actions">
           <button
             type="button"
             class="usp-btn usp-btn--primary usp-btn--sm"
-            title={i18n.t('card.installAria', { name: script.name })}
-            onClick={() => services.install(script)}
+            disabled={!safeInstallUrl}
+            title={
+              safeInstallUrl
+                ? i18n.t('card.installAria', { name: script.name })
+                : i18n.t('card.installUnsafe')
+            }
+            onClick={() => {
+              if (!safeInstallUrl) return
+              services.install(script)
+            }}
           >
             <DownloadIcon size={14} />
             <span>{i18n.t('card.install')}</span>
@@ -110,18 +124,25 @@ export function ScriptCard({ script, services, sourceName, showSourceChip }: Scr
       <div class="usp-card-authors">
         <UserIcon size={13} />
         {script.authors.length > 0 ? (
-          script.authors.map((author, idx) => (
-            <span key={`${author.name}-${idx}`}>
-              {idx > 0 && ', '}
-              <a
-                href={isSafeHttpUrl(author.url) ? author.url : '#'}
-                class="usp-author-link"
-                onClick={(e) => openExternal(e, author.url)}
-              >
-                {author.name}
-              </a>
-            </span>
-          ))
+          script.authors.map((author, idx) => {
+            const safeAuthorUrl = isSafeHttpUrl(author.url) ? author.url : undefined
+            return (
+              <span key={`${author.name}-${idx}`}>
+                {idx > 0 && ', '}
+                {safeAuthorUrl ? (
+                  <a
+                    href={safeAuthorUrl}
+                    class="usp-author-link"
+                    onClick={(e) => openExternal(e, safeAuthorUrl)}
+                  >
+                    {author.name}
+                  </a>
+                ) : (
+                  <span>{author.name}</span>
+                )}
+              </span>
+            )
+          })
         ) : (
           <span>{i18n.t('card.unknownAuthor')}</span>
         )}
@@ -190,19 +211,22 @@ export function ScriptCard({ script, services, sourceName, showSourceChip }: Scr
             </span>
           )}
 
-          {script.supportUrl && (
-            <a
-              href={safeSupportUrl ?? '#'}
-              class="usp-text-link"
-              onClick={(e) => openExternal(e, script.supportUrl ?? '')}
-            >
-              {i18n.t('card.support')}
-            </a>
-          )}
+          {script.supportUrl &&
+            (safeSupportUrl ? (
+              <a href={safeSupportUrl} class="usp-text-link" onClick={(e) => openExternal(e, safeSupportUrl)}>
+                {i18n.t('card.support')}
+              </a>
+            ) : (
+              <span>{i18n.t('card.support')}</span>
+            ))}
 
-          <a href={safeScriptUrl} class="usp-text-link" onClick={(e) => openExternal(e, script.url)}>
-            {i18n.t('card.sourcePage')}
-          </a>
+          {safeScriptUrl ? (
+            <a href={safeScriptUrl} class="usp-text-link" onClick={(e) => openExternal(e, safeScriptUrl)}>
+              {i18n.t('card.sourcePage')}
+            </a>
+          ) : (
+            <span>{i18n.t('card.sourcePage')}</span>
+          )}
         </div>
       )}
     </li>

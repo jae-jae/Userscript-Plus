@@ -59,15 +59,19 @@ export function ScriptList({
   const visibleItems = results.slice(0, visibleLimit.value)
   const hasMoreToShowLocally = visibleLimit.value < results.length
   const canLoadMore = hasMoreToShowLocally || catalogState.hasMore
+  const canLoadMoreFromSentinel = hasMoreToShowLocally || (!hasActiveQuery && catalogState.hasMore)
   const hasIntersectionObserver = typeof IntersectionObserver === 'function'
+  const hasResults = results.length > 0
 
   const latestRef = useRef({
+    hasActiveQuery,
     hasMoreToShowLocally,
     hasMoreRemote: catalogState.hasMore,
     loadingMore: catalogState.loadingMore,
     resultsLength: results.length,
   })
   latestRef.current = {
+    hasActiveQuery,
     hasMoreToShowLocally,
     hasMoreRemote: catalogState.hasMore,
     loadingMore: catalogState.loadingMore,
@@ -76,16 +80,29 @@ export function ScriptList({
 
   useLayoutEffect(() => {
     const sentinel = sentinelRef.current
-    if (!sentinel || typeof IntersectionObserver !== 'function') return
+    if (!hasResults || !sentinel || typeof IntersectionObserver !== 'function') return
+
+    let loadedThisIntersection = false
 
     const observer = new IntersectionObserver(
       (entries) => {
-        const hit = entries.some((entry) => entry.isIntersecting)
-        if (!hit) return
+        const isVisible = entries.some((entry) => entry.target === sentinel && entry.isIntersecting)
+        if (!isVisible) {
+          loadedThisIntersection = false
+          return
+        }
+        if (!sentinel.isConnected) return
+
         const state = latestRef.current
         if (state.hasMoreToShowLocally) {
           visibleLimit.value = Math.min(state.resultsLength, visibleLimit.value + PAGE_SLICE)
-        } else if (state.hasMoreRemote && !state.loadingMore) {
+          return
+        }
+        if (state.hasActiveQuery) {
+          return
+        }
+        if (state.hasMoreRemote && !state.loadingMore && !loadedThisIntersection) {
+          loadedThisIntersection = true
           void services.catalog.loadMore()
         }
       },
@@ -97,12 +114,12 @@ export function ScriptList({
 
     observer.observe(sentinel)
     return () => observer.disconnect()
-  }, [results.length, catalogState.hasMore, catalogState.loadingMore])
+  }, [hasResults])
 
   const handleLoadMoreFallback = () => {
     if (hasMoreToShowLocally) {
       visibleLimit.value = Math.min(results.length, visibleLimit.value + PAGE_SLICE)
-    } else if (catalogState.hasMore && !catalogState.loadingMore) {
+    } else if (!hasActiveQuery && catalogState.hasMore && !catalogState.loadingMore) {
       void services.catalog.loadMore()
     }
   }
@@ -212,7 +229,7 @@ export function ScriptList({
 
           <div ref={sentinelRef} class="usp-sentinel">
             {catalogState.loadingMore && <span>{i18n.t('panel.loadingMore')}</span>}
-            {!catalogState.loadingMore && canLoadMore && !hasIntersectionObserver && (
+            {!catalogState.loadingMore && canLoadMoreFromSentinel && !hasIntersectionObserver && (
               <button
                 type="button"
                 class="usp-btn usp-btn--secondary usp-btn--sm"

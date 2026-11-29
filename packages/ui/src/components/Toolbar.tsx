@@ -64,19 +64,61 @@ export function Toolbar({
     }
   }, [])
 
-  // Close popover when clicking outside
+  // Close popover when clicking outside or pressing Escape
   useEffect(() => {
     if (!filterOpen.value) return
-    const handlePointerDown = (event: PointerEvent) => {
-      const target = event.target as Node | null
-      if (!target) return
-      if (popoverRef.current?.contains(target) || filterBtnRef.current?.contains(target)) {
+    const popover = popoverRef.current
+    const rootNode = (popover?.getRootNode() ?? document) as ShadowRoot | Document
+    const doc = popover?.ownerDocument ?? document
+    const shadowHost =
+      typeof ShadowRoot !== 'undefined' && rootNode instanceof ShadowRoot ? rootNode.host : null
+
+    const isInsideControls = (path: EventTarget[], target: EventTarget | null) => {
+      const btn = filterBtnRef.current
+      if (popover && (path.includes(popover) || (target instanceof Node && popover.contains(target)))) {
+        return true
+      }
+      if (btn && (path.includes(btn) || (target instanceof Node && btn.contains(target)))) {
+        return true
+      }
+      return false
+    }
+
+    const handleRootPointerDown = (event: Event) => {
+      const path = typeof event.composedPath === 'function' ? event.composedPath() : []
+      if (isInsideControls(path, event.target)) return
+      filterOpen.value = false
+    }
+
+    const handleDocumentPointerDown = (event: Event) => {
+      const path = typeof event.composedPath === 'function' ? event.composedPath() : []
+      if (shadowHost && (path.includes(shadowHost) || event.target === shadowHost)) {
         return
       }
       filterOpen.value = false
     }
-    document.addEventListener('pointerdown', handlePointerDown)
-    return () => document.removeEventListener('pointerdown', handlePointerDown)
+
+    const handleRootKeyDown = (event: Event) => {
+      if ((event as KeyboardEvent).key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
+        filterOpen.value = false
+      }
+    }
+
+    rootNode.addEventListener('pointerdown', handleRootPointerDown)
+    rootNode.addEventListener('keydown', handleRootKeyDown)
+    if (shadowHost) {
+      doc.addEventListener('pointerdown', handleDocumentPointerDown)
+    }
+
+    return () => {
+      rootNode.removeEventListener('pointerdown', handleRootPointerDown)
+      rootNode.removeEventListener('keydown', handleRootKeyDown)
+      if (shadowHost) {
+        doc.removeEventListener('pointerdown', handleDocumentPointerDown)
+      }
+    }
   }, [filterOpen.value])
 
   const handleSearchInput = (value: string) => {

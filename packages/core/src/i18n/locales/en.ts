@@ -71,6 +71,7 @@ export const en = {
 
   'card.install': 'Install',
   'card.installAria': 'Install {name}',
+  'card.installUnsafe': 'Install disabled: unsafe install URL',
   'card.more': 'More',
   'card.less': 'Less',
   'card.version': 'v{version}',

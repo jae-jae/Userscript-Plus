@@ -2,7 +2,7 @@ import { type Signal, useSignal } from '@preact/signals'
 import type { AppServices } from '@usp/core'
 import type { JSX } from 'preact'
 import { useLayoutEffect, useRef } from 'preact/hooks'
-import { isSourceEnabled } from '../utils/format'
+import { isSafeHttpUrl, isSourceEnabled } from '../utils/format'
 import {
   CloseIcon,
   ExternalLinkIcon,
@@ -33,6 +33,14 @@ function isEditableTarget(target: EventTarget | null): boolean {
   const tag = el.tagName.toUpperCase()
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true
   return Boolean(el.isContentEditable)
+}
+
+function getDeepActiveElement(root: Document | ShadowRoot | null | undefined): Element | null {
+  let active = root?.activeElement ?? null
+  while (active && 'shadowRoot' in active && active.shadowRoot?.activeElement) {
+    active = active.shadowRoot.activeElement
+  }
+  return active
 }
 
 export function Panel({ services, mode, view, onClose, onHideSite }: PanelProps): JSX.Element {
@@ -76,7 +84,15 @@ export function Panel({ services, mode, view, onClose, onHideSite }: PanelProps)
 
       if (event.key === '/' && view.value === 'list' && !event.ctrlKey && !event.metaKey && !event.altKey) {
         const activeTarget = event.composedPath()[0] ?? event.target
-        if (isEditableTarget(activeTarget)) return
+        const rootNode = panelRef.current?.getRootNode()
+        const appActive =
+          rootNode && 'activeElement' in rootNode
+            ? getDeepActiveElement(rootNode as Document | ShadowRoot)
+            : null
+        const docActive = getDeepActiveElement(panelRef.current?.ownerDocument ?? document)
+        if (isEditableTarget(activeTarget) || isEditableTarget(appActive) || isEditableTarget(docActive)) {
+          return
+        }
         event.preventDefault()
         searchInputRef.current?.focus()
       }
@@ -107,6 +123,7 @@ export function Panel({ services, mode, view, onClose, onHideSite }: PanelProps)
 
   const openExternal = (event: Event, url: string) => {
     event.preventDefault()
+    if (!isSafeHttpUrl(url)) return
     services.openUrl(url)
   }
 
@@ -210,12 +227,23 @@ export function Panel({ services, mode, view, onClose, onHideSite }: PanelProps)
       <footer class="usp-footer">
         <div class="usp-footer-group">
           {enabledSources.map((source) => {
-            const url = source.browseUrl(services.domain, i18n.locale.value)
-            return (
-              <a key={source.id} href={url} class="usp-footer-link" onClick={(e) => openExternal(e, url)}>
+            const rawUrl = source.browseUrl(services.domain, i18n.locale.value)
+            const safeUrl = isSafeHttpUrl(rawUrl) ? rawUrl : undefined
+            return safeUrl ? (
+              <a
+                key={source.id}
+                href={safeUrl}
+                class="usp-footer-link"
+                onClick={(e) => openExternal(e, safeUrl)}
+              >
                 <GlobeIcon size={13} />
                 <span>{i18n.t('footer.viewAllOn', { source: source.name })}</span>
               </a>
+            ) : (
+              <span key={source.id} class="usp-footer-link">
+                <GlobeIcon size={13} />
+                <span>{i18n.t('footer.viewAllOn', { source: source.name })}</span>
+              </span>
             )
           })}
         </div>
