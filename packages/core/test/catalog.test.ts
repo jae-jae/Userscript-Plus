@@ -318,6 +318,27 @@ describe('createCatalog', () => {
     await allBadCatalog.init()
     expect(allBadCatalog.state.value.status).toBe('error')
     expect(allBadCatalog.state.value.error).toBe('network down')
+    expect(allBadCatalog.state.value.total).toBeNull()
+
+    // Multiple enabled sources all failing -> status error, total null
+    const failing2: ScriptSource = {
+      ...failing,
+      id: 'bad2',
+      name: 'Bad 2',
+      list: vi.fn(async () => {
+        throw new Error('timeout')
+      }),
+    }
+    const multiBadCatalog = createCatalog({
+      domain: 'github.com',
+      sources: [failing, failing2],
+      settings,
+      adapter,
+      locale: signal<LocaleCode>('en'),
+    })
+    await multiBadCatalog.init()
+    expect(multiBadCatalog.state.value.status).toBe('error')
+    expect(multiBadCatalog.state.value.total).toBeNull()
 
     // Partial failure + dedupe + loadMore failure
     const mixedCatalog = createCatalog({
@@ -330,10 +351,13 @@ describe('createCatalog', () => {
     await mixedCatalog.init()
     expect(mixedCatalog.state.value.status).toBe('ready')
     expect(mixedCatalog.state.value.error).toBeNull()
+    expect(mixedCatalog.state.value.total).toBe(2)
     expect(mixedCatalog.state.value.items.map((i) => i.id)).toEqual(['1', '2'])
     expect(mixedCatalog.state.value.sources[0]?.error).toBe('network down')
 
     await mixedCatalog.loadMore()
+    expect(mixedCatalog.state.value.status).toBe('ready')
+    expect(mixedCatalog.state.value.total).toBe(2)
     expect(mixedCatalog.state.value.sources[1]?.error).toBe('page 2 failed')
     expect(mixedCatalog.state.value.sources[1]?.hasMore).toBe(false)
     expect(mixedCatalog.state.value.hasMore).toBe(false)
