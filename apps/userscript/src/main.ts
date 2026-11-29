@@ -25,17 +25,6 @@ function tMenu(services: AppServices, key: LocalMessageKey): string {
   return catalog[key] ?? LOCAL_MESSAGES.en[key]
 }
 
-function getShadowRootMode(): ShadowRootMode {
-  try {
-    if (window.localStorage.getItem('usp:e2e') === '1') {
-      return 'open'
-    }
-  } catch {
-    // Ignore storage access errors in restricted contexts.
-  }
-  return 'closed'
-}
-
 function whenDomReady(): Promise<void> {
   if (document.readyState !== 'loading' && document.documentElement) {
     return Promise.resolve()
@@ -75,7 +64,7 @@ async function run(): Promise<void> {
     const host = document.createElement('userscript-plus-root')
     // Use CSSOM rather than setAttribute('style', ...) so strict style-src CSP does not trigger a violation.
     host.style.all = 'initial'
-    const shadowRoot = host.attachShadow({ mode: getShadowRootMode() })
+    const shadowRoot = host.attachShadow({ mode: __USP_E2E__ ? 'open' : 'closed' })
     ;(document.documentElement ?? document.body).appendChild(host)
 
     mounted = mountApp(shadowRoot, services, { mode: 'page', initiallyOpen })

@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { expect, type Page, test } from '@playwright/test'
 
@@ -10,9 +11,12 @@ interface FixtureScript {
 
 const APP_DIR = path.resolve(import.meta.dirname, '..')
 const REPO_ROOT = path.resolve(APP_DIR, '../..')
-const BUNDLE_PATH = path.join(APP_DIR, 'dist/userscript-plus.user.js')
+const BUNDLE_PATH = path.join(APP_DIR, 'dist/e2e/userscript-plus.e2e.user.js')
 const FIXTURES_DIR = path.join(REPO_ROOT, 'packages/sources/test/fixtures')
 const RESULTS_DIR = path.join(APP_DIR, 'test-results')
+
+const requireFromCore = createRequire(path.join(REPO_ROOT, 'packages/core/package.json'))
+const tldtsUmdCode = fs.readFileSync(requireFromCore.resolve('tldts/dist/index.umd.min.js'), 'utf8')
 
 const page1Fixture = JSON.parse(
   fs.readFileSync(path.join(FIXTURES_DIR, 'greasyfork-github-page1.json'), 'utf8'),
@@ -37,7 +41,6 @@ function buildPageFixture(pageNumber: number): string {
 
 interface SetupOptions {
   initialStorage?: Record<string, unknown>
-  enableE2eHook?: boolean
 }
 
 async function setupPageHarness(page: Page, options: SetupOptions = {}) {
@@ -113,15 +116,7 @@ async function setupPageHarness(page: Page, options: SetupOptions = {}) {
   })
 
   await page.addInitScript(
-    ({ initialStorage, enableE2eHook }) => {
-      if (enableE2eHook) {
-        try {
-          window.localStorage.setItem('usp:e2e', '1')
-        } catch {
-          // Ignore if origin disallows localStorage
-        }
-      }
-
+    ({ initialStorage }) => {
       const cspViolations: Array<{
         violatedDirective: string
         effectiveDirective: string
@@ -212,10 +207,10 @@ async function setupPageHarness(page: Page, options: SetupOptions = {}) {
     },
     {
       initialStorage: options.initialStorage ?? {},
-      enableE2eHook: options.enableE2eHook ?? true,
     },
   )
 
+  await page.addInitScript({ content: tldtsUmdCode })
   await page.addInitScript({ content: userScriptCode })
 
   return {
