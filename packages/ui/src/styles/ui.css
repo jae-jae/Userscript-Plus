@@ -567,6 +567,14 @@
   background: var(--usp-surface-2);
   font-size: var(--usp-text-xs);
   cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.usp-locale-option:hover {
+  background: var(--usp-surface);
+  border-color: var(--usp-accent);
 }
 
 .usp-locale-option input {
@@ -580,18 +588,39 @@
 }
 
 .usp-choice-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
   padding: 4px 10px;
   border-radius: var(--usp-radius-full);
   border: 1px solid var(--usp-border);
   background: var(--usp-surface-2);
   font-size: var(--usp-text-xs);
   font-weight: 500;
+  line-height: 1.25;
+  color: var(--usp-text);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.usp-choice-pill:hover {
+  background: var(--usp-surface);
+  border-color: var(--usp-accent);
   color: var(--usp-text);
 }
 
 .usp-choice-pill[aria-pressed="true"] {
   background: var(--usp-accent);
   border-color: var(--usp-accent);
+  color: var(--usp-accent-text);
+}
+
+.usp-choice-pill[aria-pressed="true"]:hover {
+  background: var(--usp-accent-hover);
+  border-color: var(--usp-accent-hover);
   color: var(--usp-accent-text);
 }
 
@@ -790,6 +819,16 @@
 
 .usp-text-link:hover {
   text-decoration: underline;
+}
+
+.usp-chips .usp-text-link {
+  align-self: center;
+  padding: 3px 8px;
+  border-radius: var(--usp-radius-sm);
+}
+
+.usp-chips .usp-text-link:hover {
+  background: var(--usp-surface-2);
 }
 
 .usp-card-authors {

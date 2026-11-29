@@ -107,14 +107,14 @@ export function Toolbar({
     }
 
     rootNode.addEventListener('pointerdown', handleRootPointerDown)
-    rootNode.addEventListener('keydown', handleRootKeyDown)
+    rootNode.addEventListener('keydown', handleRootKeyDown, true)
     if (shadowHost) {
       doc.addEventListener('pointerdown', handleDocumentPointerDown)
     }
 
     return () => {
       rootNode.removeEventListener('pointerdown', handleRootPointerDown)
-      rootNode.removeEventListener('keydown', handleRootKeyDown)
+      rootNode.removeEventListener('keydown', handleRootKeyDown, true)
       if (shadowHost) {
         doc.removeEventListener('pointerdown', handleDocumentPointerDown)
       }

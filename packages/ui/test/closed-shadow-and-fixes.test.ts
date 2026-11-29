@@ -99,49 +99,113 @@ describe('closed shadow root and review fixes', () => {
     })
   })
 
-  it('allows typing "/" in the search input inside a closed shadow root while focusing search when outside inputs', async () => {
+  it('stops key events from leaking to document and scopes "/" shortcut to open panel vs page', async () => {
     vi.useFakeTimers()
     const { shadow } = createClosedShadowHost()
     const services = createFakeServices({
       scripts: [makeFakeScript(0, { name: 'Foo/Bar Script' }), makeFakeScript(1, { name: 'Plain Script' })],
+      initialSettings: { notify: { mode: 'badge', toastSeconds: 6 } },
     })
     await services.catalog.init()
 
-    mounted = mountApp(shadow, services, { mode: 'page', initiallyOpen: true })
-    const scope = getAppScope(shadow)
+    const docKeyDownSpy = vi.fn()
+    const docKeyPressSpy = vi.fn()
+    const docKeyUpSpy = vi.fn()
+    document.addEventListener('keydown', docKeyDownSpy)
+    document.addEventListener('keypress', docKeyPressSpy)
+    document.addEventListener('keyup', docKeyUpSpy)
 
-    const searchInput = scope.getByRole('searchbox', { name: /Search scripts/i }) as HTMLInputElement
-    const refreshBtn = scope.getByRole('button', { name: /Refresh scripts/i })
+    try {
+      // Mount with panel closed initially
+      mounted = mountApp(shadow, services, { mode: 'page', initiallyOpen: false })
+      expect(shadow.querySelector('[role="dialog"]')).toBeNull()
 
-    // When a non-editable element inside closed shadow root is focused, "/" focuses search input
-    refreshBtn.focus()
-    const focusShortcutEvent = new KeyboardEvent('keydown', {
-      key: '/',
-      bubbles: true,
-      cancelable: true,
-      composed: true,
-    })
-    refreshBtn.dispatchEvent(focusShortcutEvent)
-    expect(focusShortcutEvent.defaultPrevented).toBe(true)
-    expect(shadow.activeElement).toBe(searchInput)
+      // 1. With panel closed, "/" on the page is NOT intercepted and reaches document
+      const closedPageSlash = new KeyboardEvent('keydown', {
+        key: '/',
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      })
+      document.body.dispatchEvent(closedPageSlash)
+      expect(closedPageSlash.defaultPrevented).toBe(false)
+      expect(docKeyDownSpy).toHaveBeenCalledTimes(1)
 
-    // When search input is focused inside closed shadow root, "/" is NOT swallowed
-    searchInput.focus()
-    const typeSlashEvent = new KeyboardEvent('keydown', {
-      key: '/',
-      bubbles: true,
-      cancelable: true,
-      composed: true,
-    })
-    searchInput.dispatchEvent(typeSlashEvent)
-    expect(typeSlashEvent.defaultPrevented).toBe(false)
+      // Open the panel
+      docKeyDownSpy.mockClear()
+      mounted.open()
+      await vi.advanceTimersByTimeAsync(0)
 
-    // Typing "/" inserts it and filters properly
-    fireEvent.input(searchInput, { target: { value: 'Foo/' } })
-    expect(searchInput.value).toBe('Foo/')
-    await vi.advanceTimersByTimeAsync(160)
-    expect(scope.getByText('Foo/Bar Script')).not.toBeNull()
-    expect(scope.queryByText('Plain Script')).toBeNull()
+      const scope = getAppScope(shadow)
+      const searchInput = scope.getByRole('searchbox', { name: /Search scripts/i }) as HTMLInputElement
+      const refreshBtn = scope.getByRole('button', { name: /Refresh scripts/i })
+
+      // 2. With panel open and non-editable page focus, "/" focuses search and document listener does NOT see it
+      document.body.focus()
+      const openPageSlash = new KeyboardEvent('keydown', {
+        key: '/',
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      })
+      document.body.dispatchEvent(openPageSlash)
+      expect(openPageSlash.defaultPrevented).toBe(true)
+      expect(shadow.activeElement).toBe(searchInput)
+      expect(docKeyDownSpy).not.toHaveBeenCalled()
+
+      // 3. With panel open and page input focused, "/" is NOT intercepted
+      const pageInput = document.createElement('input')
+      document.body.appendChild(pageInput)
+      pageInput.focus()
+      const pageInputSlash = new KeyboardEvent('keydown', {
+        key: '/',
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      })
+      pageInput.dispatchEvent(pageInputSlash)
+      expect(pageInputSlash.defaultPrevented).toBe(false)
+      expect(docKeyDownSpy).toHaveBeenCalledTimes(1)
+
+      // 4. With non-editable element inside closed shadow root focused, "/" focuses search without leaking
+      docKeyDownSpy.mockClear()
+      refreshBtn.focus()
+      const internalSlash = new KeyboardEvent('keydown', {
+        key: '/',
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      })
+      refreshBtn.dispatchEvent(internalSlash)
+      expect(internalSlash.defaultPrevented).toBe(true)
+      expect(shadow.activeElement).toBe(searchInput)
+      expect(docKeyDownSpy).not.toHaveBeenCalled()
+
+      // 5. Typing keys (including "/") in search input inserts them and document listeners never see them
+      searchInput.focus()
+      for (const key of ['a', '/', 'b', 'Enter']) {
+        const kd = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, composed: true })
+        const kp = new KeyboardEvent('keypress', { key, bubbles: true, cancelable: true, composed: true })
+        const ku = new KeyboardEvent('keyup', { key, bubbles: true, cancelable: true, composed: true })
+        searchInput.dispatchEvent(kd)
+        searchInput.dispatchEvent(kp)
+        searchInput.dispatchEvent(ku)
+        expect(kd.defaultPrevented).toBe(false)
+      }
+      expect(docKeyDownSpy).not.toHaveBeenCalled()
+      expect(docKeyPressSpy).not.toHaveBeenCalled()
+      expect(docKeyUpSpy).not.toHaveBeenCalled()
+
+      fireEvent.input(searchInput, { target: { value: 'Foo/' } })
+      expect(searchInput.value).toBe('Foo/')
+      await vi.advanceTimersByTimeAsync(160)
+      expect(scope.getByText('Foo/Bar Script')).not.toBeNull()
+      expect(scope.queryByText('Plain Script')).toBeNull()
+    } finally {
+      document.removeEventListener('keydown', docKeyDownSpy)
+      document.removeEventListener('keypress', docKeyPressSpy)
+      document.removeEventListener('keyup', docKeyUpSpy)
+    }
   })
 
   it('does not call loadMore from sentinel during active search and calls loadMore once per intersection without search', async () => {

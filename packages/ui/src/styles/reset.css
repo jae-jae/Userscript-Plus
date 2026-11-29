@@ -27,32 +27,31 @@
   box-sizing: border-box;
 }
 
-.usp-root button,
-.usp-root input,
-.usp-root select {
+:where(.usp-root) :where(button, input, select) {
   font: inherit;
   color: inherit;
   margin: 0;
 }
 
-.usp-root fieldset {
+:where(.usp-root) :where(fieldset) {
   border: none;
   margin: 0;
+  padding: 0;
 }
 
-.usp-root button {
+:where(.usp-root) :where(button) {
   cursor: pointer;
   background: none;
   border: none;
   padding: 0;
 }
 
-.usp-root a {
+:where(.usp-root) :where(a) {
   color: inherit;
   text-decoration: none;
 }
 
-.usp-root :focus-visible {
+:where(.usp-root) :focus-visible {
   outline: 2px solid var(--usp-focus-ring);
   outline-offset: 2px;
 }
