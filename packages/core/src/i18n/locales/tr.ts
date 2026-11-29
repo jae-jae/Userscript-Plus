@@ -68,6 +68,8 @@ const messages: Partial<Messages> = {
   'panel.error.fallback': 'Etkinleştirilmiş tüm kaynaklar yanıt vermedi.',
 
   'card.install': 'Yükle',
+
+  'card.installUnsafe': 'Kurulum devre dışı: güvenli olmayan kurulum adresi',
   'card.installAria': '{name} betiğini yükle',
   'card.more': 'Daha fazla',
   'card.less': 'Daha az',

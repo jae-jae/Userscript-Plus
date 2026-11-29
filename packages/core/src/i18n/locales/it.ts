@@ -74,6 +74,8 @@ const rawMessages: Partial<Messages> & PluralMessages<'many'> = {
   'panel.error.fallback': 'Tutte le fonti abilitate non hanno risposto.',
 
   'card.install': 'Installa',
+
+  'card.installUnsafe': 'Installazione disattivata: URL di installazione non sicuro',
   'card.installAria': 'Installa {name}',
   'card.more': 'Altro',
   'card.less': 'Meno',

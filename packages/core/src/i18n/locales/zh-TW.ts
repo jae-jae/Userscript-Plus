@@ -65,6 +65,8 @@ const messages: Partial<Messages> = {
   'panel.error.fallback': '所有已啟用的腳本來源皆未回應。',
 
   'card.install': '安裝',
+
+  'card.installUnsafe': '已停用安裝：安裝連結不安全',
   'card.installAria': '安裝 {name}',
   'card.more': '展開',
   'card.less': '收合',

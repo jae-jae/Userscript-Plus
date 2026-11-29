@@ -74,6 +74,8 @@ const rawMessages: Partial<Messages> & PluralMessages<'many'> = {
   'panel.error.fallback': 'Toutes les sources activées ont échoué.',
 
   'card.install': 'Installer',
+
+  'card.installUnsafe': "Installation désactivée : URL d'installation non sûre",
   'card.installAria': 'Installer {name}',
   'card.more': 'Plus',
   'card.less': 'Moins',

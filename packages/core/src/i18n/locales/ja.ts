@@ -65,6 +65,8 @@ const messages: Partial<Messages> = {
   'panel.error.fallback': '有効なすべてのソースからの応答がありませんでした。',
 
   'card.install': 'インストール',
+
+  'card.installUnsafe': 'インストール無効：安全でないインストール URL',
   'card.installAria': '{name} をインストール',
   'card.more': 'もっと見る',
   'card.less': '折りたたむ',

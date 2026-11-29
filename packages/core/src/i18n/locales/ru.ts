@@ -77,6 +77,8 @@ const rawMessages: Partial<Messages> & PluralMessages<'few' | 'many'> = {
   'panel.error.fallback': 'Все включённые источники не ответили.',
 
   'card.install': 'Установить',
+
+  'card.installUnsafe': 'Установка отключена: небезопасная ссылка установки',
   'card.installAria': 'Установить {name}',
   'card.more': 'Подробнее',
   'card.less': 'Свернуть',
