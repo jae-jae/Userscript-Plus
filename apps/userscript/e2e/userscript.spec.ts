@@ -133,7 +133,8 @@ async function setupPageHarness(page: Page, options: SetupOptions = {}) {
 
       const store: Record<string, unknown> = structuredClone(initialStorage)
       const openedTabs: Array<{ url: string; options: unknown }> = []
-      const menuCommands: Array<{ caption: string; onClick: (event?: unknown) => void }> = []
+      const menuCommands: Array<{ id: number; caption: string; onClick: (event?: unknown) => void }> = []
+      let nextMenuId = 1
 
       Object.assign(window, {
         __uspCspViolations: cspViolations,
@@ -160,8 +161,17 @@ async function setupPageHarness(page: Page, options: SetupOptions = {}) {
           return { closed: false, close() {} }
         },
         GM_registerMenuCommand(caption: string, onClick: (event?: unknown) => void) {
-          menuCommands.push({ caption, onClick })
-          return menuCommands.length
+          const id = nextMenuId++
+          menuCommands.push({ id, caption, onClick })
+          return id
+        },
+        GM_unregisterMenuCommand(captionOrId: string | number) {
+          const idx = menuCommands.findIndex((cmd) =>
+            typeof captionOrId === 'number' ? cmd.id === captionOrId : cmd.caption === captionOrId,
+          )
+          if (idx !== -1) {
+            menuCommands.splice(idx, 1)
+          }
         },
         GM_xmlhttpRequest(details: {
           url: string
@@ -333,8 +343,7 @@ test.describe('@usp/userscript e2e', () => {
         (cmd) => cmd.caption,
       ),
     )
-    expect(menuCaptions).toContain('Open Userscript+')
-    expect(menuCaptions).toContain('Show Userscript+ on this site again')
+    expect(menuCaptions).toEqual(['Show Userscript+ on this site again'])
 
     await page.evaluate(() => {
       ;(window as unknown as { __uspInvokeMenu: (caption: string) => void }).__uspInvokeMenu(
@@ -343,7 +352,15 @@ test.describe('@usp/userscript e2e', () => {
     })
 
     await expect(page.locator('userscript-plus-root')).toBeAttached()
-    await expect(page.locator('.usp-toast')).toBeVisible()
+    await expect(page.locator('.usp-panel')).toBeVisible()
+    await expect(page.locator('.usp-card').first()).toBeVisible()
+
+    const menuCaptionsAfter = await page.evaluate(() =>
+      (window as unknown as { __uspMenuCommands: Array<{ caption: string }> }).__uspMenuCommands.map(
+        (cmd) => cmd.caption,
+      ),
+    )
+    expect(menuCaptionsAfter).toEqual(['Open Userscript+'])
     expect(pageErrors).toEqual([])
   })
 })

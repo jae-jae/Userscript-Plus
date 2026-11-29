@@ -4,6 +4,15 @@ import { GM_deleteValue, GM_getValue, GM_openInTab, GM_setValue, GM_xmlhttpReque
 
 const REQUEST_TIMEOUT_MS = 20_000
 
+function isSafeHttpUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
 function createAbortError(): DOMException {
   return new DOMException('The operation was aborted.', 'AbortError')
 }
@@ -117,6 +126,10 @@ export function createGmAdapter(): PlatformAdapter {
       },
     },
     openUrl(url: string, opts?: { active?: boolean }): void {
+      if (!isSafeHttpUrl(url)) {
+        console.warn('[Userscript+] blocked unsafe URL', url)
+        return
+      }
       GM_openInTab(url, { active: opts?.active ?? true, insert: true })
     },
     uiLanguage(): string {
