@@ -250,7 +250,7 @@ export function createCatalog(options: CreateCatalogOptions): Catalog {
       state.value = {
         status: allFailed ? 'error' : 'ready',
         items: collectItems(buckets),
-        total: computeTotal(buckets),
+        total: allFailed ? null : computeTotal(buckets),
         hasMore: buckets.some((b) => b.hasMore),
         loadingMore: false,
         error: allFailed ? (buckets[0]?.error ?? null) : null,
