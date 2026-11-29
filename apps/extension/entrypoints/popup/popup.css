@@ -1,0 +1,118 @@
+:root {
+  color-scheme: light dark;
+  --usp-popup-bg: #f8fafc;
+  --usp-popup-surface: #ffffff;
+  --usp-popup-text: #0f172a;
+  --usp-popup-muted: #475569;
+  --usp-popup-border: #cbd5e1;
+  --usp-popup-accent: #1d4ed8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --usp-popup-bg: #0b1120;
+    --usp-popup-surface: #111827;
+    --usp-popup-text: #f1f5f9;
+    --usp-popup-muted: #94a3b8;
+    --usp-popup-border: #334155;
+    --usp-popup-accent: #2563eb;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --usp-popup-bg: #0b1120;
+  --usp-popup-surface: #111827;
+  --usp-popup-text: #f1f5f9;
+  --usp-popup-muted: #94a3b8;
+  --usp-popup-border: #334155;
+  --usp-popup-accent: #2563eb;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --usp-popup-bg: #f8fafc;
+  --usp-popup-surface: #ffffff;
+  --usp-popup-text: #0f172a;
+  --usp-popup-muted: #475569;
+  --usp-popup-border: #cbd5e1;
+  --usp-popup-accent: #1d4ed8;
+}
+
+html {
+  width: 720px;
+  height: 580px;
+}
+
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--usp-popup-bg);
+  color: var(--usp-popup-text);
+  font-family:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+}
+
+.usp-popup-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  padding: 32px;
+  box-sizing: border-box;
+  text-align: center;
+  background: var(--usp-popup-bg);
+  color: var(--usp-popup-text);
+}
+
+.usp-popup-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--usp-popup-accent);
+  color: #ffffff;
+}
+
+.usp-popup-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.usp-popup-message {
+  margin: 0;
+  max-width: 360px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--usp-popup-muted);
+}
+
+.usp-popup-spinner {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 2.5px solid var(--usp-popup-border);
+  border-top-color: var(--usp-popup-accent);
+  animation: usp-popup-spin 0.7s linear infinite;
+}
+
+@keyframes usp-popup-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

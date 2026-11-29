@@ -1,4 +1,6 @@
-// Scaffold only; the `extension` worker owns this file.
+import { defineBackground } from 'wxt/utils/define-background'
+import { setupBackground } from '../src/background'
+
 export default defineBackground(() => {
-  console.debug('[Userscript+] background scaffold')
+  setupBackground()
 })
