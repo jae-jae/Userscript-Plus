@@ -1,0 +1,6 @@
+packages:
+  - packages/*
+  - apps/*
+minimumReleaseAgeExclude:
+  - tldts-core@7.6.3
+  - tldts@7.6.3

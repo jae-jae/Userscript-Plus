@@ -1,0 +1,32 @@
+{
+  "name": "userscript-plus-next",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.11.2",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "pnpm -r --workspace-concurrency=1 run typecheck",
+    "test": "vitest run",
+    "build": "pnpm -r run build",
+    "e2e": "pnpm -r run e2e"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@testing-library/preact": "3.2.6",
+    "@preact/preset-vite": "2.10.6",
+    "happy-dom": "21.0.4",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "spawn-sync"
+    ]
+  }
+}

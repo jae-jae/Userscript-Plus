@@ -1,0 +1,28 @@
+{
+  "name": "@usp/extension",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "build": "wxt build && wxt build -b firefox && wxt build -b edge",
+    "zip": "wxt zip && wxt zip -b firefox && wxt zip -b edge",
+    "typecheck": "wxt prepare && tsc -p tsconfig.json",
+    "postinstall": "wxt prepare",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@usp/core": "workspace:*",
+    "@usp/sources": "workspace:*",
+    "@usp/ui": "workspace:*",
+    "preact": "11.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@preact/preset-vite": "2.10.6",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "wxt": "0.21.5"
+  }
+}

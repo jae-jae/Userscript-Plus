@@ -1,0 +1,19 @@
+{
+  "name": "@usp/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@preact/signals-core": "1.14.5",
+    "tldts": "7.6.3"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}
