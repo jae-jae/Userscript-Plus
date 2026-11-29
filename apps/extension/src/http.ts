@@ -1,4 +1,5 @@
-import { HttpError, type HttpRequestInit } from '@usp/core'
+import type { HttpRequestInit } from '@usp/core'
+import type { HttpGetJsonResponse } from './messages'
 
 export function createAbortError(reason?: unknown): Error {
   if (reason instanceof Error && reason.name === 'AbortError') return reason
@@ -10,11 +11,11 @@ export function createAbortError(reason?: unknown): Error {
   return err
 }
 
-export async function fetchJson<T = unknown>(
+export async function requestJson(
   url: string,
   init?: HttpRequestInit,
   fetchFn: typeof fetch = globalThis.fetch,
-): Promise<T> {
+): Promise<HttpGetJsonResponse> {
   if (init?.signal?.aborted) {
     throw createAbortError(init.signal.reason)
   }
@@ -32,16 +33,28 @@ export async function fetchJson<T = unknown>(
     if (err instanceof Error && err.name === 'AbortError') {
       throw err
     }
-    throw new HttpError(err instanceof Error ? err.message : String(err), url, 0)
+    return {
+      ok: false,
+      status: 0,
+      message: err instanceof Error ? err.message : String(err),
+    }
   }
 
   if (!response.ok) {
-    throw new HttpError(response.statusText || `HTTP ${response.status}`, url, response.status)
+    return {
+      ok: false,
+      status: response.status,
+      message: response.statusText || `HTTP ${response.status}`,
+    }
   }
 
   try {
-    return (await response.json()) as T
+    return { ok: true, data: await response.json() }
   } catch (err) {
-    throw new HttpError(err instanceof Error ? err.message : 'Invalid JSON response', url, 0)
+    return {
+      ok: false,
+      status: 0,
+      message: err instanceof Error ? err.message : 'Invalid JSON response',
+    }
   }
 }

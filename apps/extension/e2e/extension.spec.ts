@@ -6,7 +6,7 @@ import { chromium, expect, test } from '@playwright/test'
 import type { browser as wxtBrowser } from 'wxt/browser'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const EXTENSION_DIR = resolve(__dirname, '../.output/chrome-mv3')
+const EXTENSION_DIR = resolve(__dirname, '../.output/chrome-mv3-e2e')
 const FIXTURES_DIR = resolve(__dirname, '../../../packages/sources/test/fixtures')
 const SCREENSHOTS_DIR = resolve(__dirname, '../test-results')
 
@@ -63,12 +63,6 @@ test.describe('Userscript+ MV3 extension E2E', () => {
 
       const extensionId = new URL(serviceWorker.url()).host
       expect(extensionId).toBeTruthy()
-
-      // Enable test-only open shadow root hook via extension storage (inaccessible to webpages)
-      await serviceWorker.evaluate(async () => {
-        const swChrome = (globalThis as unknown as { chrome: typeof wxtBrowser }).chrome
-        await swChrome.storage.local.set({ __usp_test_open_shadow: true })
-      })
 
       if (!isLive) {
         await context.route('https://github.com/**', async (route) => {

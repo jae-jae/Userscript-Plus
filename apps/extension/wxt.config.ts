@@ -55,7 +55,23 @@ export default defineConfig({
         }
       : {}),
   }),
-  vite: () => ({ plugins: [preact()] }),
+  zip: {
+    artifactTemplate: 'userscript-plus-{{version}}-{{browser}}.zip',
+    sourcesTemplate: 'userscript-plus-{{version}}-sources.zip',
+  },
+  vite: ({ mode }) => ({
+    plugins: [preact()],
+    define: {
+      __USP_E2E__: JSON.stringify(mode === 'e2e'),
+    },
+    build: {
+      rolldownOptions: {
+        optimization: {
+          inlineConst: false,
+        },
+      },
+    },
+  }),
   hooks: {
     'vite:build:extendConfig': (_entrypoints, config) => {
       stripUnimportPlugin(config.plugins)

@@ -1,7 +1,6 @@
-import { HttpError } from '@usp/core'
-import { builtinSources } from '@usp/sources'
 import { type Browser, browser } from 'wxt/browser'
-import { fetchJson } from './http'
+import { ALLOWED_CONNECT_HOSTS } from './connect-hosts'
+import { requestJson } from './http'
 import {
   type ContentMessage,
   type HttpGetJsonRequest,
@@ -11,9 +10,7 @@ import {
   type SimpleResponse,
 } from './messages'
 
-export const ALLOWED_CONNECT_HOSTS: ReadonlySet<string> = new Set(
-  builtinSources.flatMap((source) => source.connectHosts),
-)
+export { ALLOWED_CONNECT_HOSTS }
 
 export const CONTEXT_MENU_ID = 'usp-show-panel'
 const BADGE_BG_COLOR = '#2563eb'
@@ -78,23 +75,11 @@ export async function handleHttpGetJson(
     }
   }
 
-  try {
-    const data = await fetchJson(
-      parsed.toString(),
-      request.headers ? { headers: request.headers } : undefined,
-      deps.fetchFn ?? globalThis.fetch,
-    )
-    return { ok: true, data }
-  } catch (err) {
-    if (err instanceof HttpError) {
-      return { ok: false, status: err.status, message: err.message }
-    }
-    return {
-      ok: false,
-      status: 0,
-      message: err instanceof Error ? err.message : String(err),
-    }
-  }
+  return requestJson(
+    parsed.toString(),
+    request.headers ? { headers: request.headers } : undefined,
+    deps.fetchFn ?? globalThis.fetch,
+  )
 }
 
 export async function handleRuntimeMessage(

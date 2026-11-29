@@ -7,7 +7,7 @@ import { defineContentScript } from 'wxt/utils/define-content-script'
 import { createContentAdapter } from '../src/adapter'
 import { isContentMessage, type RuntimeRequest } from '../src/messages'
 
-const TEST_OPEN_SHADOW_KEY = '__usp_test_open_shadow'
+const IS_E2E_BUILD = typeof __USP_E2E__ !== 'undefined' && __USP_E2E__
 
 async function sendBadgeTotal(total: number): Promise<void> {
   const request: RuntimeRequest = { type: 'badge:set', total }
@@ -35,15 +35,12 @@ export default defineContentScript({
       if (!mountPromise) {
         const activeServices = services
         mountPromise = (async () => {
-          const openShadow = (await activeServices.settings)
-            ? (await browser.storage.local.get(TEST_OPEN_SHADOW_KEY))[TEST_OPEN_SHADOW_KEY] === true
-            : false
           const ui = await createShadowRootUi(ctx, {
             name: 'userscript-plus-root',
             position: 'inline',
             anchor: () => document.documentElement,
             inheritStyles: true,
-            mode: openShadow ? 'open' : 'closed',
+            mode: IS_E2E_BUILD ? 'open' : 'closed',
             onMount: (container) => {
               const app = mountApp(container, activeServices, {
                 mode: 'page',

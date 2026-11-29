@@ -6,7 +6,7 @@ import {
   type PlatformAdapter,
 } from '@usp/core'
 import { browser } from 'wxt/browser'
-import { createAbortError, fetchJson } from './http'
+import { createAbortError, requestJson } from './http'
 import type { HttpGetJsonResponse, RuntimeRequest } from './messages'
 
 export function createBrowserStorage(area = browser.storage.local): KeyValueStore {
@@ -34,6 +34,16 @@ function createSharedFields(
       return browser.i18n.getUILanguage() || 'en'
     },
   }
+}
+
+function unwrapJsonResponse<T>(url: string, response: HttpGetJsonResponse | undefined): T {
+  if (!response) {
+    throw new HttpError('No response from background script', url, 0)
+  }
+  if (!response.ok) {
+    throw new HttpError(response.message, url, response.status)
+  }
+  return response.data as T
 }
 
 export function createContentAdapter(storage: KeyValueStore = createBrowserStorage()): PlatformAdapter {
@@ -77,13 +87,7 @@ export function createContentAdapter(storage: KeyValueStore = createBrowserStora
         )
       })
 
-      if (!response) {
-        throw new HttpError('No response from background script', url, 0)
-      }
-      if (!response.ok) {
-        throw new HttpError(response.message, url, response.status)
-      }
-      return response.data as T
+      return unwrapJsonResponse<T>(url, response)
     },
   }
 
@@ -108,8 +112,9 @@ export function createPopupAdapter(
   return {
     ...createSharedFields(storage),
     http: {
-      getJson<T = unknown>(url: string, init?: HttpRequestInit): Promise<T> {
-        return fetchJson<T>(url, init, fetchFn)
+      async getJson<T = unknown>(url: string, init?: HttpRequestInit): Promise<T> {
+        const response = await requestJson(url, init, fetchFn)
+        return unwrapJsonResponse<T>(url, response)
       },
     },
     openUrl(url: string, opts?: { active?: boolean }): void {

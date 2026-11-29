@@ -10,7 +10,7 @@
     "zip": "wxt zip && wxt zip -b firefox && wxt zip -b edge",
     "typecheck": "wxt prepare && tsc -p tsconfig.json",
     "postinstall": "wxt prepare",
-    "e2e": "playwright test"
+    "e2e": "wxt build --mode e2e && playwright test"
   },
   "dependencies": {
     "@usp/core": "workspace:*",
