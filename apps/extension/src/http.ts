@@ -1,6 +1,18 @@
 import type { HttpRequestInit } from '@usp/core'
 import type { HttpGetJsonResponse } from './messages'
 
+export function parseHttpUrl(rawUrl: string): URL | null {
+  try {
+    const parsed = new URL(rawUrl)
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return null
+    }
+    return parsed
+  } catch {
+    return null
+  }
+}
+
 export function createAbortError(reason?: unknown): Error {
   if (reason instanceof Error && reason.name === 'AbortError') return reason
   if (typeof DOMException !== 'undefined') {

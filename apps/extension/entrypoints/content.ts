@@ -110,12 +110,11 @@ export default defineContentScript({
       if (ctx.isInvalid) return
 
       const state = services.catalog.state.value
-      const total = state.total ?? state.items.length
-      await sendBadgeTotal(total)
+      await sendBadgeTotal(state.total ?? 0)
 
       if (ctx.isInvalid) return
 
-      if (total > 0 || pendingOpen) {
+      if ((state.total ?? state.items.length) > 0 || pendingOpen) {
         const app = await ensureMounted(pendingOpen)
         if (pendingOpen) {
           app.open()

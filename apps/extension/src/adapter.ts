@@ -6,7 +6,7 @@ import {
   type PlatformAdapter,
 } from '@usp/core'
 import { browser } from 'wxt/browser'
-import { createAbortError, requestJson } from './http'
+import { createAbortError, parseHttpUrl, requestJson } from './http'
 import type { HttpGetJsonResponse, RuntimeRequest } from './messages'
 
 export function createBrowserStorage(area = browser.storage.local): KeyValueStore {
@@ -118,9 +118,11 @@ export function createPopupAdapter(
       },
     },
     openUrl(url: string, opts?: { active?: boolean }): void {
+      const parsed = parseHttpUrl(url)
+      if (!parsed) return
       void browser.tabs
         .create({
-          url,
+          url: parsed.toString(),
           active: opts?.active ?? true,
         })
         .catch(() => {})
