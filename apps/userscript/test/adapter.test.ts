@@ -266,5 +266,24 @@ describe('createGmAdapter', () => {
         insert: true,
       })
     })
+
+    it.each([
+      'javascript:alert(1)',
+      'data:text/html,<script>alert(1)</script>',
+      'file:///etc/passwd',
+      'not a valid url',
+      '',
+    ])('blocks unsafe or malformed URL: %s', (unsafeUrl) => {
+      const openSpy = vi.fn()
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      vi.stubGlobal('GM_openInTab', openSpy)
+
+      const adapter = createGmAdapter()
+      adapter.openUrl(unsafeUrl)
+
+      expect(openSpy).not.toHaveBeenCalled()
+      expect(warnSpy).toHaveBeenCalledWith('[Userscript+] blocked unsafe URL', unsafeUrl)
+      warnSpy.mockRestore()
+    })
   })
 })

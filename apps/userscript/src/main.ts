@@ -1,7 +1,7 @@
 import { type AppServices, createAppServices, isDomainDisabled } from '@usp/core'
 import { builtinSources } from '@usp/sources'
 import { type MountedApp, mountApp } from '@usp/ui'
-import { GM_registerMenuCommand } from '$'
+import { GM_registerMenuCommand, GM_unregisterMenuCommand } from '$'
 import { createGmAdapter } from './adapter'
 
 const LOCAL_MESSAGES = {
@@ -71,34 +71,46 @@ async function run(): Promise<void> {
     return mounted
   }
 
-  GM_registerMenuCommand(tMenu(services, 'menu.open'), () => {
-    void (async () => {
-      try {
-        if (mounted) {
-          mounted.open()
-          return
-        }
-        void ensureCatalogInit()
-        mountUi(true)
-      } catch (err) {
-        console.warn('[Userscript+]', err)
-      }
-    })()
-  })
-
-  if (isDomainDisabled(services.settings.value.value, services.domain)) {
-    GM_registerMenuCommand(tMenu(services, 'menu.showOnSite'), () => {
+  const registerOpenCommand = () => {
+    GM_registerMenuCommand(tMenu(services, 'menu.open'), () => {
       void (async () => {
         try {
+          if (mounted) {
+            mounted.open()
+            return
+          }
+          void ensureCatalogInit()
+          mountUi(true)
+        } catch (err) {
+          console.warn('[Userscript+]', err)
+        }
+      })()
+    })
+  }
+
+  if (isDomainDisabled(services.settings.value.value, services.domain)) {
+    let showCommandId: string | number | undefined
+    let restored = false
+    showCommandId = GM_registerMenuCommand(tMenu(services, 'menu.showOnSite'), () => {
+      void (async () => {
+        try {
+          if (restored) {
+            mounted?.open()
+            return
+          }
+          restored = true
           const current = services.settings.value.value.disabledHosts
           await services.settings.update({
             disabledHosts: current.filter((host) => host !== services.domain),
           })
-          await ensureCatalogInit()
-          if ((services.catalog.state.value.total ?? 0) > 0) {
-            mountUi(false)
+          if (showCommandId !== undefined && typeof GM_unregisterMenuCommand === 'function') {
+            GM_unregisterMenuCommand(showCommandId)
           }
+          await ensureCatalogInit()
+          mountUi(true)
+          registerOpenCommand()
         } catch (err) {
+          restored = false
           console.warn('[Userscript+]', err)
         }
       })()
@@ -106,8 +118,11 @@ async function run(): Promise<void> {
     return
   }
 
+  registerOpenCommand()
+
   await ensureCatalogInit()
-  if ((services.catalog.state.value.total ?? 0) > 0 && !mounted) {
+  const catalogState = services.catalog.state.value
+  if ((catalogState.total ?? catalogState.items.length) > 0 && !mounted) {
     mountUi(false)
   }
 }
