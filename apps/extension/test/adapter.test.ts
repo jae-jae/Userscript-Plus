@@ -160,11 +160,23 @@ describe('createPopupAdapter', () => {
     })
   })
 
-  it('opens tabs directly via browser.tabs.create', () => {
+  it('opens http(s) tabs directly via browser.tabs.create and ignores disallowed or malformed URLs', () => {
     const spy = vi.spyOn(fakeBrowser.tabs, 'create').mockResolvedValue({} as never)
     const adapter = createPopupAdapter()
 
+    for (const disallowed of [
+      'javascript:alert(1)',
+      'data:text/html,<h1>hi</h1>',
+      'file:///etc/passwd',
+      'chrome://settings',
+      'not a valid url',
+    ]) {
+      adapter.openUrl(disallowed)
+    }
+    expect(spy).not.toHaveBeenCalled()
+
     adapter.openUrl('https://github.com/jae-jae/Userscript-Plus')
+    expect(spy).toHaveBeenCalledTimes(1)
     expect(spy).toHaveBeenCalledWith({
       url: 'https://github.com/jae-jae/Userscript-Plus',
       active: true,

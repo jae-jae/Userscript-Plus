@@ -1,6 +1,6 @@
 import { type Browser, browser } from 'wxt/browser'
 import { ALLOWED_CONNECT_HOSTS } from './connect-hosts'
-import { requestJson } from './http'
+import { parseHttpUrl, requestJson } from './http'
 import {
   type ContentMessage,
   type HttpGetJsonRequest,
@@ -87,19 +87,18 @@ export async function handleRuntimeMessage(
   sender: Browser.runtime.MessageSender,
   deps: BackgroundDeps = {},
 ): Promise<HttpGetJsonResponse | SimpleResponse> {
+  if (sender.id !== browser.runtime.id) {
+    return { ok: false, message: 'Unauthorized sender' }
+  }
+
   switch (request.type) {
     case 'http:getJson':
       return handleHttpGetJson(request, deps)
 
     case 'tabs:open': {
-      let parsed: URL
-      try {
-        parsed = new URL(request.url)
-      } catch {
-        return { ok: false, message: 'Invalid URL' }
-      }
-      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-        return { ok: false, message: 'Unsupported URL protocol' }
+      const parsed = parseHttpUrl(request.url)
+      if (!parsed) {
+        return { ok: false, message: 'Disallowed or invalid URL' }
       }
       const tabsApi = deps.tabs ?? browser.tabs
       await tabsApi.create({
@@ -147,12 +146,18 @@ function registerContextMenu(): void {
   })
 }
 
-export function setupBackground(): void {
-  browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (!isRuntimeRequest(message)) {
+export function createRuntimeMessageListener(
+  deps: BackgroundDeps = {},
+): (
+  message: unknown,
+  sender: Browser.runtime.MessageSender,
+  sendResponse: (response: unknown) => void,
+) => boolean {
+  return (message, sender, sendResponse) => {
+    if (sender.id !== browser.runtime.id || !isRuntimeRequest(message)) {
       return false
     }
-    handleRuntimeMessage(message, sender).then(
+    handleRuntimeMessage(message, sender, deps).then(
       (response) => sendResponse(response),
       (err) =>
         sendResponse({
@@ -162,7 +167,11 @@ export function setupBackground(): void {
         }),
     )
     return true
-  })
+  }
+}
+
+export function setupBackground(): void {
+  browser.runtime.onMessage.addListener(createRuntimeMessageListener())
 
   browser.tabs.onUpdated.addListener((tabId, changeInfo) => {
     if (changeInfo.status === 'loading') {

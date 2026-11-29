@@ -7,12 +7,14 @@ vi.mock('wxt/browser', () => ({
 
 import {
   ALLOWED_CONNECT_HOSTS,
+  createRuntimeMessageListener,
   formatBadgeText,
   handleHttpGetJson,
   handleRuntimeMessage,
   isAllowedConnectUrl,
   setupBackground,
 } from '../src/background'
+import { isRuntimeRequest } from '../src/messages'
 
 describe('formatBadgeText', () => {
   it('formats zero, negative, and non-finite numbers as empty string', () => {
@@ -131,16 +133,99 @@ describe('handleHttpGetJson', () => {
   })
 })
 
+describe('isRuntimeRequest', () => {
+  it('accepts valid runtime requests', () => {
+    expect(isRuntimeRequest({ type: 'http:getJson', url: 'https://api.greasyfork.org/a.json' })).toBe(true)
+    expect(
+      isRuntimeRequest({
+        type: 'http:getJson',
+        url: 'https://api.greasyfork.org/a.json',
+        headers: { Accept: 'application/json' },
+      }),
+    ).toBe(true)
+    expect(isRuntimeRequest({ type: 'tabs:open', url: 'https://greasyfork.org' })).toBe(true)
+    expect(isRuntimeRequest({ type: 'tabs:open', url: 'https://greasyfork.org', active: false })).toBe(true)
+    expect(isRuntimeRequest({ type: 'badge:set', total: 0 })).toBe(true)
+    expect(isRuntimeRequest({ type: 'badge:set', total: 42 })).toBe(true)
+  })
+
+  it('rejects malformed payloads and invalid field types', () => {
+    expect(isRuntimeRequest(null)).toBe(false)
+    expect(isRuntimeRequest(['http:getJson'])).toBe(false)
+    expect(isRuntimeRequest({ type: 'unknown' })).toBe(false)
+    expect(isRuntimeRequest({ type: 'http:getJson', url: 123 })).toBe(false)
+    expect(isRuntimeRequest({ type: 'http:getJson', url: 'https://a.test', headers: { x: 1 } })).toBe(false)
+    expect(isRuntimeRequest({ type: 'http:getJson', url: 'https://a.test', headers: ['x'] })).toBe(false)
+    expect(isRuntimeRequest({ type: 'tabs:open', url: null })).toBe(false)
+    expect(isRuntimeRequest({ type: 'tabs:open', url: 'https://a.test', active: 'true' })).toBe(false)
+    expect(isRuntimeRequest({ type: 'badge:set', total: -1 })).toBe(false)
+    expect(isRuntimeRequest({ type: 'badge:set', total: Number.NaN })).toBe(false)
+    expect(isRuntimeRequest({ type: 'badge:set', total: Number.POSITIVE_INFINITY })).toBe(false)
+    expect(isRuntimeRequest({ type: 'badge:set', total: '10' })).toBe(false)
+  })
+})
+
 describe('handleRuntimeMessage & background listeners', () => {
   beforeEach(() => {
     fakeBrowser.reset()
   })
 
-  it('opens tabs next to the sender tab', async () => {
+  it('rejects messages when sender.id does not match browser.runtime.id', async () => {
     const create = vi.fn(async () => ({}) as never)
+    const unauthorized = await handleRuntimeMessage(
+      { type: 'tabs:open', url: 'https://greasyfork.org/scripts/1.user.js', active: true },
+      { id: 'other-extension-id', tab: { id: 10, index: 3, windowId: 1 } as never },
+      { tabs: { create } as never },
+    )
+    expect(unauthorized).toEqual({ ok: false, message: 'Unauthorized sender' })
+    expect(create).not.toHaveBeenCalled()
+
+    const listener = createRuntimeMessageListener({ tabs: { create } as never })
+    const sendResponse = vi.fn()
+
+    expect(
+      listener(
+        { type: 'tabs:open', url: 'https://greasyfork.org/' },
+        { id: 'other-extension-id' },
+        sendResponse,
+      ),
+    ).toBe(false)
+    expect(listener({ type: 'tabs:open', url: 'https://greasyfork.org/' }, {}, sendResponse)).toBe(false)
+    expect(sendResponse).not.toHaveBeenCalled()
+
+    expect(
+      listener(
+        { type: 'tabs:open', url: 'https://greasyfork.org/' },
+        { id: fakeBrowser.runtime.id },
+        sendResponse,
+      ),
+    ).toBe(true)
+    await vi.waitFor(() => {
+      expect(sendResponse).toHaveBeenCalledWith({ ok: true })
+    })
+  })
+
+  it('opens http(s) tabs next to the sender tab and rejects non-http(s) URLs', async () => {
+    const create = vi.fn(async () => ({}) as never)
+    const sender = { id: fakeBrowser.runtime.id, tab: { id: 10, index: 3, windowId: 1 } as never }
+
+    for (const badUrl of [
+      'javascript:alert(1)',
+      'data:text/html,hi',
+      'file:///etc/passwd',
+      'chrome://settings',
+      'not a url',
+    ]) {
+      const rejected = await handleRuntimeMessage({ type: 'tabs:open', url: badUrl, active: true }, sender, {
+        tabs: { create } as never,
+      })
+      expect(rejected).toEqual({ ok: false, message: 'Disallowed or invalid URL' })
+    }
+    expect(create).not.toHaveBeenCalled()
+
     const res = await handleRuntimeMessage(
       { type: 'tabs:open', url: 'https://greasyfork.org/scripts/1.user.js', active: true },
-      { tab: { id: 10, index: 3, windowId: 1 } as never },
+      sender,
       { tabs: { create } as never },
     )
 
@@ -157,27 +242,20 @@ describe('handleRuntimeMessage & background listeners', () => {
     const setBadgeText = vi.fn(async () => {})
     const setBadgeBackgroundColor = vi.fn(async () => {})
     const setBadgeTextColor = vi.fn(async () => {})
+    const sender = { id: fakeBrowser.runtime.id, tab: { id: 42 } as never }
 
-    await handleRuntimeMessage(
-      { type: 'badge:set', total: 1300 },
-      { tab: { id: 42 } as never },
-      {
-        action: { setBadgeText, setBadgeBackgroundColor, setBadgeTextColor },
-      },
-    )
+    await handleRuntimeMessage({ type: 'badge:set', total: 1300 }, sender, {
+      action: { setBadgeText, setBadgeBackgroundColor, setBadgeTextColor },
+    })
 
     expect(setBadgeText).toHaveBeenCalledWith({ tabId: 42, text: '1.3K' })
     expect(setBadgeBackgroundColor).toHaveBeenCalledWith({ tabId: 42, color: '#2563eb' })
     expect(setBadgeTextColor).toHaveBeenCalledWith({ tabId: 42, color: '#ffffff' })
 
     setBadgeText.mockClear()
-    await handleRuntimeMessage(
-      { type: 'badge:set', total: 0 },
-      { tab: { id: 42 } as never },
-      {
-        action: { setBadgeText, setBadgeBackgroundColor, setBadgeTextColor },
-      },
-    )
+    await handleRuntimeMessage({ type: 'badge:set', total: 0 }, sender, {
+      action: { setBadgeText, setBadgeBackgroundColor, setBadgeTextColor },
+    })
     expect(setBadgeText).toHaveBeenCalledWith({ tabId: 42, text: '' })
   })
 
