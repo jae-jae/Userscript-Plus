@@ -160,7 +160,11 @@ export function createGreasyforkFamilySource(config: GreasyforkFamilyConfig): Sc
         throw new RangeError(`Invalid page number ${String(page)}: expected an integer >= 1`)
       }
 
-      const url = `${apiBase}/${encodeURIComponent(ctx.locale)}/scripts/by-site/${encodeURIComponent(domain)}.json?page=${page}`
+      const query = new URLSearchParams({
+        page: String(page),
+        filter_locale: '0',
+      })
+      const url = `${apiBase}/${encodeURIComponent(ctx.locale)}/scripts/by-site/${encodeURIComponent(domain)}.json?${query}`
       const raw = await ctx.http.getJson<unknown>(url, ctx.signal ? { signal: ctx.signal } : undefined)
       if (!Array.isArray(raw)) {
         throw new HttpError(`Expected JSON array from ${config.id}`, url, 0)
