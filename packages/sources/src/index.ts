@@ -3,37 +3,9 @@
  * frozen contract; the `sources` worker implements them.
  */
 import type { ScriptSource } from '@usp/core'
+import { createGreasyforkFamilySource, type GreasyforkFamilyConfig } from './greasyfork'
 
-export interface GreasyforkFamilyConfig {
-  id: string
-  name: string
-  /** Public site, e.g. "https://greasyfork.org" (script pages, browse links). */
-  siteBase: string
-  /** JSON API, e.g. "https://api.greasyfork.org" (paginated by-site lists). */
-  apiBase: string
-  /** Domain -> count map, e.g. "https://greasyfork.org/scripts/by-site.json". */
-  countUrl: string
-  nsfw: boolean
-  defaultEnabled: boolean
-}
-
-/** Greasy Fork and its sister sites share one API shape. */
-export function createGreasyforkFamilySource(config: GreasyforkFamilyConfig): ScriptSource {
-  const todo = (): never => {
-    throw new Error(`@usp/sources: ${config.id} is not implemented yet`)
-  }
-  return {
-    id: config.id,
-    name: config.name,
-    homepage: config.siteBase,
-    nsfw: config.nsfw,
-    defaultEnabled: config.defaultEnabled,
-    connectHosts: [],
-    list: todo,
-    count: todo,
-    browseUrl: todo,
-  }
-}
+export { createGreasyforkFamilySource, type GreasyforkFamilyConfig }
 
 export const greasyfork: ScriptSource = createGreasyforkFamilySource({
   id: 'greasyfork',
@@ -45,7 +17,7 @@ export const greasyfork: ScriptSource = createGreasyforkFamilySource({
   defaultEnabled: true,
 })
 
-export const sleazyfork: ScriptSource = createGreasyforkFamilySource({
+const sleazyforkBase = createGreasyforkFamilySource({
   id: 'sleazyfork',
   name: 'Sleazy Fork',
   siteBase: 'https://sleazyfork.org',
@@ -54,6 +26,13 @@ export const sleazyfork: ScriptSource = createGreasyforkFamilySource({
   nsfw: true,
   defaultEnabled: false,
 })
+
+export const sleazyfork: ScriptSource = {
+  ...sleazyforkBase,
+  // Sleazy Fork's by-site.json returns unfiltered global counts (including non-NSFW Greasy Fork scripts),
+  // which would inflate and double-count totals, so report unknown (null).
+  count: async () => null,
+}
 
 /** Every built-in source, in display order. Add new plugins here. */
 export const builtinSources: readonly ScriptSource[] = [greasyfork, sleazyfork]
