@@ -98,6 +98,13 @@ export function mountApp(
   }
   root.appendChild(container)
 
+  const stopKeyPropagation = (event: KeyboardEvent) => {
+    event.stopPropagation()
+  }
+  container.addEventListener('keydown', stopKeyPropagation)
+  container.addEventListener('keypress', stopKeyPropagation)
+  container.addEventListener('keyup', stopKeyPropagation)
+
   render(
     h(App, {
       services,
@@ -126,6 +133,9 @@ export function mountApp(
     destroy() {
       if (destroyed) return
       destroyed = true
+      container.removeEventListener('keydown', stopKeyPropagation)
+      container.removeEventListener('keypress', stopKeyPropagation)
+      container.removeEventListener('keyup', stopKeyPropagation)
       render(null, container)
       container.remove()
       removeStyles()

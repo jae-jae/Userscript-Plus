@@ -66,7 +66,23 @@ export function Panel({ services, mode, view, onClose, onHideSite }: PanelProps)
   }, [mode])
 
   useLayoutEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
+    const didEventOriginateInUi = (event: Event): boolean => {
+      const panel = panelRef.current
+      if (!panel) return false
+      const rootNode = panel.getRootNode()
+      const shadowHost =
+        typeof ShadowRoot !== 'undefined' && rootNode instanceof ShadowRoot ? rootNode.host : null
+      const path = typeof event.composedPath === 'function' ? event.composedPath() : []
+      if (shadowHost) {
+        return path.includes(shadowHost) || event.target === shadowHost
+      }
+      const mountRoot = panel.closest('[data-usp-mount]') ?? panel
+      return path.includes(mountRoot) || (event.target instanceof Node && mountRoot.contains(event.target))
+    }
+
+    const handleWindowKeyDown = (event: KeyboardEvent) => {
+      if (didEventOriginateInUi(event)) return
+
       if (event.key === 'Escape') {
         if (filterOpen.value) {
           event.preventDefault()
@@ -94,13 +110,44 @@ export function Panel({ services, mode, view, onClose, onHideSite }: PanelProps)
           return
         }
         event.preventDefault()
+        event.stopImmediatePropagation()
         searchInputRef.current?.focus()
       }
     }
 
-    window.addEventListener('keydown', handleKeyDown, true)
-    return () => window.removeEventListener('keydown', handleKeyDown, true)
+    window.addEventListener('keydown', handleWindowKeyDown, true)
+    return () => window.removeEventListener('keydown', handleWindowKeyDown, true)
   }, [mode])
+
+  const handlePanelKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      if (filterOpen.value) {
+        event.preventDefault()
+        event.stopPropagation()
+        filterOpen.value = false
+        return
+      }
+      if (mode === 'page') {
+        event.preventDefault()
+        event.stopPropagation()
+        onCloseRef.current()
+      }
+      return
+    }
+
+    if (event.key === '/' && view.value === 'list' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const rootNode = panelRef.current?.getRootNode()
+      const appActive =
+        rootNode && 'activeElement' in rootNode
+          ? getDeepActiveElement(rootNode as Document | ShadowRoot)
+          : null
+      if (isEditableTarget(event.target) || isEditableTarget(appActive)) {
+        return
+      }
+      event.preventDefault()
+      searchInputRef.current?.focus()
+    }
+  }
 
   const handleClearAll = () => {
     searchInput.value = ''
@@ -136,6 +183,7 @@ export function Panel({ services, mode, view, onClose, onHideSite }: PanelProps)
       aria-label={i18n.t('panel.ariaLabel', { domain: services.domain })}
       data-corner={mode === 'page' ? settings.badge.corner : undefined}
       tabIndex={-1}
+      onKeyDown={handlePanelKeyDown}
     >
       {mode === 'page' && <div class="usp-sheet-handle" aria-hidden="true" />}
 
