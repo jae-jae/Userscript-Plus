@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Userscript+ UI Playground</title>
+    <style>
+      /* Deliberately noisy host page styles to test Shadow DOM CSS isolation */
+      body {
+        margin: 0;
+        padding: 24px 20px 100px;
+        font-family: Georgia, 'Times New Roman', serif;
+        line-height: 1.9;
+        background: linear-gradient(135deg, #f3e8ff 0%, #e0f2fe 100%);
+        color: #1f2937;
+      }
+
+      button {
+        font-family: 'Courier New', monospace;
+        background: #fde68a;
+        border: 2px dashed #b45309;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+
+      .host-layout {
+        max-width: 1020px;
+        margin: 0 auto;
+        display: grid;
+        gap: 20px;
+      }
+
+      .host-card {
+        background: rgba(255, 255, 255, 0.9);
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      }
+
+      .controls-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .controls-grid label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: system-ui, sans-serif;
+        font-size: 13px;
+        line-height: 1.3;
+      }
+
+      .popup-frame {
+        margin-top: 12px;
+        border: 2px solid #475569;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+      }
+
+      .log-box {
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        line-height: 1.4;
+        max-height: 140px;
+        overflow-y: auto;
+        background: #0f172a;
+        color: #e2e8f0;
+        padding: 10px;
+        border-radius: 8px;
+      }
+
+      .fake-host-ad {
+        position: fixed;
+        left: 16px;
+        bottom: 12px;
+        padding: 8px 14px;
+        background: #111827;
+        color: #f9fafb;
+        border-radius: 8px;
+        font-family: system-ui, sans-serif;
+        font-size: 12px;
+        line-height: 1.3;
+        z-index: 100;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="host-layout">
+      <div class="host-card">
+        <h1 style="margin-top: 0; font-family: system-ui, sans-serif;">
+          @usp/ui Dev Playground (Shadow Root Host)
+        </h1>
+        <p style="font-family: system-ui, sans-serif; font-size: 14px; line-height: 1.5;">
+          Host page uses Georgia serif, line-height 1.9, and dashed yellow buttons — none of that
+          should leak into the Shadow DOM UI.
+        </p>
+
+        <div id="controls" class="controls-grid"></div>
+        <div id="popup-container"></div>
+      </div>
+
+      <div class="host-card">
+        <h2 style="margin-top: 0; font-family: system-ui, sans-serif; font-size: 16px;">
+          Action Log
+        </h2>
+        <pre id="action-log" class="log-box">Ready.</pre>
+      </div>
+
+      <article class="host-card">
+        <h2>Busy Host Page Content (github.com simulation)</h2>
+        <p>
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt
+          ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation
+          ullamco laboris nisi ut aliquip ex ea commodo consequat.
+        </p>
+        <p>
+          Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat
+          nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui
+          officia deserunt mollit anim id est laborum.
+        </p>
+      </article>
+    </div>
+
+    <div class="fake-host-ad">Simulated sticky page overlay / ad banner</div>
+    <div id="usp-shadow-host"></div>
+
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

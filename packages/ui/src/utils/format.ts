@@ -1,0 +1,66 @@
+import type { BadgeCorner, LocaleCode, ScriptSource, Settings, Translator } from '@usp/core'
+
+export function isSafeHttpUrl(url: string | undefined): url is string {
+  if (!url) return false
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
+  } catch {
+    return false
+  }
+}
+
+export function isSourceEnabled(settings: Settings, source: ScriptSource): boolean {
+  return settings.enabledSources[source.id] ?? source.defaultEnabled
+}
+
+export function getPrimarySubtag(locale: string): string {
+  const [primary = ''] = locale.trim().toLowerCase().split(/[-_]/)
+  return primary
+}
+
+export function getLanguageLabel(code: string, uiLocale: LocaleCode): string {
+  const normalized = getPrimarySubtag(code)
+  if (!normalized) return code
+  try {
+    if (typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function') {
+      const display = new Intl.DisplayNames([uiLocale], { type: 'language' })
+      const name = display.of(normalized)
+      if (name && name.toLowerCase() !== normalized) {
+        return `${name} (${normalized})`
+      }
+    }
+  } catch {
+    // Fallback to raw code when Intl.DisplayNames rejects a subtag
+  }
+  return normalized
+}
+
+export function formatBytes(bytes: number, i18n: Translator): string {
+  if (!Number.isFinite(bytes) || bytes < 0) return '0 B'
+  if (bytes < 1024) return `${i18n.formatNumber(Math.round(bytes))} B`
+  const kb = bytes / 1024
+  if (kb < 1024) return `${kb.toFixed(1)} KB`
+  const mb = kb / 1024
+  return `${mb.toFixed(2)} MB`
+}
+
+export function clampBadgeOffsetY(offsetY: number): number {
+  const max = typeof window !== 'undefined' && window.innerHeight > 80 ? window.innerHeight - 56 : 800
+  return Math.max(8, Math.min(Math.round(offsetY), max))
+}
+
+export function getCornerPositionStyle(corner: BadgeCorner, offsetY: number): Record<string, string> {
+  const y = `${clampBadgeOffsetY(offsetY)}px`
+  const x = '16px'
+  switch (corner) {
+    case 'tl':
+      return { top: y, left: x }
+    case 'tr':
+      return { top: y, right: x }
+    case 'bl':
+      return { bottom: y, left: x }
+    case 'br':
+      return { bottom: y, right: x }
+  }
+}

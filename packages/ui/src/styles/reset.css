@@ -1,0 +1,68 @@
+:host {
+  all: initial;
+}
+
+.usp-root {
+  all: initial;
+  display: block;
+  font-family: var(--usp-font);
+  font-size: var(--usp-text-base);
+  line-height: 1.5;
+  color: var(--usp-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  box-sizing: border-box;
+}
+
+.usp-root[data-mode="popup"] {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.usp-root *,
+.usp-root *::before,
+.usp-root *::after {
+  box-sizing: border-box;
+}
+
+.usp-root button,
+.usp-root input,
+.usp-root select {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+
+.usp-root fieldset {
+  border: none;
+  margin: 0;
+}
+
+.usp-root button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.usp-root a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.usp-root :focus-visible {
+  outline: 2px solid var(--usp-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .usp-root,
+  .usp-root * {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}
