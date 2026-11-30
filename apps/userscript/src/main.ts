@@ -25,12 +25,25 @@ function tMenu(services: AppServices, key: LocalMessageKey): string {
   return catalog[key] ?? LOCAL_MESSAGES.en[key]
 }
 
+/**
+ * Resolves as soon as the page has a <body> (the parser creates it long before DOMContentLoaded on
+ * heavy pages), so the UI can mount while the rest of the document is still loading.
+ */
 function whenDomReady(): Promise<void> {
-  if (document.readyState !== 'loading') {
+  if (document.body || document.readyState !== 'loading') {
     return Promise.resolve()
   }
   return new Promise((resolve) => {
-    document.addEventListener('DOMContentLoaded', () => resolve(), { once: true })
+    const done = () => {
+      observer.disconnect()
+      document.removeEventListener('DOMContentLoaded', done)
+      resolve()
+    }
+    const observer = new MutationObserver(() => {
+      if (document.body) done()
+    })
+    observer.observe(document, { childList: true, subtree: true })
+    document.addEventListener('DOMContentLoaded', done, { once: true })
   })
 }
 

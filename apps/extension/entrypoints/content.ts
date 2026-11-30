@@ -16,17 +16,26 @@ async function sendBadgeTotal(total: number, totalExact?: boolean): Promise<void
   await browser.runtime.sendMessage(request).catch(() => {})
 }
 
+/**
+ * Resolves as soon as the page has a <body> (the parser creates it long before DOMContentLoaded on
+ * heavy pages), so the UI can mount while the rest of the document is still loading.
+ */
 function whenDomReady(ctx: { onInvalidated: (cb: () => void) => void }): Promise<void> {
-  if (document.readyState !== 'loading') {
+  if (document.body || document.readyState !== 'loading') {
     return Promise.resolve()
   }
   return new Promise((resolve) => {
-    const onReady = () => resolve()
-    document.addEventListener('DOMContentLoaded', onReady, { once: true })
-    ctx.onInvalidated(() => {
-      document.removeEventListener('DOMContentLoaded', onReady)
+    const done = () => {
+      observer.disconnect()
+      document.removeEventListener('DOMContentLoaded', done)
       resolve()
+    }
+    const observer = new MutationObserver(() => {
+      if (document.body) done()
     })
+    observer.observe(document, { childList: true, subtree: true })
+    document.addEventListener('DOMContentLoaded', done, { once: true })
+    ctx.onInvalidated(done)
   })
 }
 
