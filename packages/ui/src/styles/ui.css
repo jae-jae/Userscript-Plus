@@ -1704,3 +1704,10 @@
   grid-column: 1 / -1;
   grid-row: 3;
 }
+
+/* The panel container receives programmatic focus when it opens (also on hover-open); it is not an
+   interactive control, so it shows no focus ring. Controls inside keep theirs. */
+.usp-panel:focus,
+.usp-panel:focus-visible {
+  outline: none;
+}
