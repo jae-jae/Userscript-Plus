@@ -234,7 +234,18 @@ test.describe('@usp/userscript e2e', () => {
     fs.mkdirSync(RESULTS_DIR, { recursive: true })
   })
 
-  test('renders toast, collapses to badge, opens panel, paginates, installs, obeys strict CSP, and supports Open menu', async ({
+  test('removes the countdown ring when the countdown ends', async ({ page }) => {
+    const { pageErrors } = await setupPageHarness(page)
+    await page.goto('https://github.com/', { waitUntil: 'domcontentloaded' })
+    const ring = page.locator('.usp-ring')
+    await expect(ring).toBeVisible()
+    // Default countdown is 6 s; afterwards nothing remains on the page.
+    await expect(ring).toHaveCount(0, { timeout: 10_000 })
+    await expect(page.locator('.usp-panel')).toBeHidden()
+    expect(pageErrors).toEqual([])
+  })
+
+  test('shows the countdown ring, opens the panel on hover, paginates, installs, dismisses on close, obeys strict CSP, and supports Open menu', async ({
     page,
   }) => {
     const { requestedUrls, pageErrors } = await setupPageHarness(page)
@@ -243,21 +254,19 @@ test.describe('@usp/userscript e2e', () => {
     const host = page.locator('userscript-plus-root')
     await expect(host).toBeAttached()
 
-    const toast = page.locator('.usp-toast')
-    await expect(toast).toBeVisible()
-    await expect(toast).toContainText('1,309')
-    await page.screenshot({ path: path.join(RESULTS_DIR, 'toast.png') })
+    const ring = page.locator('.usp-ring')
+    await expect(ring).toBeVisible()
+    await expect(ring).toHaveAttribute('aria-label', /1,309/)
+    await expect(ring).toContainText('1.3K')
+    await page.screenshot({ path: path.join(RESULTS_DIR, 'ring.png') })
 
-    // Default toastSeconds is 6s; wait for toast to collapse into badge.
-    const badge = page.locator('.usp-badge')
-    await expect(badge).toBeVisible({ timeout: 10_000 })
-    await expect(toast).toBeHidden()
-    await expect(badge).toContainText('1.3K')
-    await page.screenshot({ path: path.join(RESULTS_DIR, 'badge.png') })
-
-    // Clicking badge opens panel and renders script cards.
-    await badge.click()
+    // Resting the pointer on the ring for ~300 ms opens the panel.
+    await ring.hover()
     const panel = page.locator('.usp-panel')
+    await expect(panel).toBeVisible({ timeout: 2_000 })
+    // The panel stays open after the pointer leaves.
+    await page.mouse.move(10, 10)
+    await page.waitForTimeout(500)
     await expect(panel).toBeVisible()
 
     const cards = page.locator('.usp-card')
@@ -289,9 +298,10 @@ test.describe('@usp/userscript e2e', () => {
     expect(openedTabs).toHaveLength(1)
     expect(openedTabs[0]?.url).toBe(page1Fixture[0]?.code_url)
 
-    // Close panel, then invoke "Open Userscript+" menu command to reopen it.
+    // Closing the panel dismisses everything for this page load; the menu command reopens it.
     await page.getByRole('button', { name: 'Close panel' }).click()
     await expect(panel).toBeHidden()
+    await expect(ring).toHaveCount(0)
 
     await page.evaluate(() => {
       ;(window as unknown as { __uspInvokeMenu: (caption: string) => void }).__uspInvokeMenu(

@@ -42,7 +42,7 @@ const GITHUB_HTML = `<!doctype html>
 </html>`
 
 test.describe('Userscript+ MV3 extension E2E', () => {
-  test('renders toast & panel on strict-CSP github.com, sets action badge, and renders popup', async () => {
+  test('renders the countdown ring & panel on strict-CSP github.com, sets action badge, and renders popup', async () => {
     expect(existsSync(EXTENSION_DIR), `Expected build at ${EXTENSION_DIR}`).toBe(true)
     mkdirSync(SCREENSHOTS_DIR, { recursive: true })
 
@@ -104,14 +104,14 @@ test.describe('Userscript+ MV3 extension E2E', () => {
       const shadowHost = page.locator('userscript-plus-root')
       await expect(shadowHost).toBeAttached({ timeout: 15_000 })
 
-      // Verify closed-shadow-root hook opened shadowRoot in E2E and toast appeared
-      const toast = shadowHost.locator('.usp-toast')
-      await expect(toast).toBeVisible({ timeout: 15_000 })
-      await expect(toast).toContainText('github.com')
-      await page.screenshot({ path: resolve(SCREENSHOTS_DIR, 'github-toast.png') })
+      // Verify closed-shadow-root hook opened shadowRoot in E2E and the countdown ring appeared
+      const ring = shadowHost.locator('.usp-ring')
+      await expect(ring).toBeVisible({ timeout: 15_000 })
+      await expect(ring).toHaveAttribute('aria-label', /github\.com/)
+      await page.screenshot({ path: resolve(SCREENSHOTS_DIR, 'github-ring.png') })
 
-      // Open panel from toast
-      await toast.locator('button.usp-btn--primary').click()
+      // Clicking the ring opens the panel immediately
+      await ring.click()
       const panel = shadowHost.locator('.usp-panel--page')
       await expect(panel).toBeVisible()
       await expect(panel.locator('.usp-card').first()).toBeVisible()
