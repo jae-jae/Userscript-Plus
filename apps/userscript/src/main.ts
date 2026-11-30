@@ -26,7 +26,7 @@ function tMenu(services: AppServices, key: LocalMessageKey): string {
 }
 
 function whenDomReady(): Promise<void> {
-  if (document.readyState !== 'loading' && document.documentElement) {
+  if (document.readyState !== 'loading') {
     return Promise.resolve()
   }
   return new Promise((resolve) => {
@@ -36,7 +36,8 @@ function whenDomReady(): Promise<void> {
 
 async function run(): Promise<void> {
   if (window.top !== window.self) return
-  await whenDomReady()
+
+  const domReadyPromise = whenDomReady()
 
   const services = await createAppServices({
     adapter: createGmAdapter(),
@@ -46,29 +47,54 @@ async function run(): Promise<void> {
   if (!services) return
 
   let mounted: MountedApp | null = null
+  let mountPromise: Promise<MountedApp> | null = null
   let initPromise: Promise<void> | null = null
+  let pendingOpen = false
 
   const ensureCatalogInit = (): Promise<void> => {
     initPromise ??= services.catalog.init()
     return initPromise
   }
 
-  const mountUi = (initiallyOpen: boolean): MountedApp => {
+  const mountUi = async (initiallyOpen: boolean): Promise<MountedApp> => {
+    if (initiallyOpen) {
+      pendingOpen = true
+    }
     if (mounted) {
-      if (initiallyOpen) {
+      if (pendingOpen) {
         mounted.open()
+        pendingOpen = false
       }
       return mounted
     }
+    if (!mountPromise) {
+      mountPromise = (async () => {
+        await domReadyPromise
+        if (mounted) return mounted
 
-    const host = document.createElement('userscript-plus-root')
-    // Use CSSOM rather than setAttribute('style', ...) so strict style-src CSP does not trigger a violation.
-    host.style.all = 'initial'
-    const shadowRoot = host.attachShadow({ mode: __USP_E2E__ ? 'open' : 'closed' })
-    ;(document.documentElement ?? document.body).appendChild(host)
+        const host = document.createElement('userscript-plus-root')
+        // Use CSSOM rather than setAttribute('style', ...) so strict style-src CSP does not trigger a violation.
+        host.style.all = 'initial'
+        const shadowRoot = host.attachShadow({ mode: __USP_E2E__ ? 'open' : 'closed' })
+        ;(document.documentElement ?? document.body).appendChild(host)
 
-    mounted = mountApp(shadowRoot, services, { mode: 'page', initiallyOpen })
-    return mounted
+        mounted = mountApp(shadowRoot, services, { mode: 'page', initiallyOpen: pendingOpen })
+        if (pendingOpen) {
+          mounted.open()
+          pendingOpen = false
+        }
+        return mounted
+      })().catch((err) => {
+        mountPromise = null
+        throw err
+      })
+    }
+    const app = await mountPromise
+    if (pendingOpen) {
+      app.open()
+      pendingOpen = false
+    }
+    return app
   }
 
   const registerOpenCommand = () => {
@@ -80,7 +106,7 @@ async function run(): Promise<void> {
             return
           }
           void ensureCatalogInit()
-          mountUi(true)
+          await mountUi(true)
         } catch (err) {
           console.warn('[Userscript+]', err)
         }
@@ -95,7 +121,7 @@ async function run(): Promise<void> {
       void (async () => {
         try {
           if (restored) {
-            mounted?.open()
+            await mountUi(true)
             return
           }
           restored = true
@@ -106,9 +132,9 @@ async function run(): Promise<void> {
           if (showCommandId !== undefined && typeof GM_unregisterMenuCommand === 'function') {
             GM_unregisterMenuCommand(showCommandId)
           }
-          await ensureCatalogInit()
-          mountUi(true)
           registerOpenCommand()
+          await ensureCatalogInit()
+          await mountUi(true)
         } catch (err) {
           restored = false
           console.warn('[Userscript+]', err)
@@ -120,10 +146,10 @@ async function run(): Promise<void> {
 
   registerOpenCommand()
 
-  await ensureCatalogInit()
+  await Promise.all([domReadyPromise, ensureCatalogInit()])
   const catalogState = services.catalog.state.value
-  if ((catalogState.total ?? catalogState.items.length) > 0 && !mounted) {
-    mountUi(false)
+  if ((catalogState.total ?? catalogState.items.length) > 0 && !mounted && !mountPromise) {
+    await mountUi(false)
   }
 }
 

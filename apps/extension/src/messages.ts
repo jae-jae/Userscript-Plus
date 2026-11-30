@@ -13,6 +13,7 @@ export interface TabsOpenRequest {
 export interface BadgeSetRequest {
   type: 'badge:set'
   total: number
+  totalExact?: boolean
 }
 
 export type RuntimeRequest = HttpGetJsonRequest | TabsOpenRequest | BadgeSetRequest
@@ -42,7 +43,12 @@ export function isRuntimeRequest(value: unknown): value is RuntimeRequest {
         typeof record.url === 'string' && (record.active === undefined || typeof record.active === 'boolean')
       )
     case 'badge:set':
-      return typeof record.total === 'number' && Number.isFinite(record.total) && record.total >= 0
+      return (
+        typeof record.total === 'number' &&
+        Number.isFinite(record.total) &&
+        record.total >= 0 &&
+        (record.totalExact === undefined || typeof record.totalExact === 'boolean')
+      )
     default:
       return false
   }

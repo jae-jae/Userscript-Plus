@@ -5,36 +5,68 @@ import { browser } from 'wxt/browser'
 import { createShadowRootUi } from 'wxt/utils/content-script-ui/shadow-root'
 import { defineContentScript } from 'wxt/utils/define-content-script'
 import { createContentAdapter } from '../src/adapter'
+import { subscribeCatalogBadge } from '../src/badge'
 import { isContentMessage, type RuntimeRequest } from '../src/messages'
 
 const IS_E2E_BUILD = typeof __USP_E2E__ !== 'undefined' && __USP_E2E__
 
-async function sendBadgeTotal(total: number): Promise<void> {
-  const request: RuntimeRequest = { type: 'badge:set', total }
+async function sendBadgeTotal(total: number, totalExact?: boolean): Promise<void> {
+  const request: RuntimeRequest =
+    totalExact === undefined ? { type: 'badge:set', total } : { type: 'badge:set', total, totalExact }
   await browser.runtime.sendMessage(request).catch(() => {})
+}
+
+function whenDomReady(ctx: { onInvalidated: (cb: () => void) => void }): Promise<void> {
+  if (document.readyState !== 'loading') {
+    return Promise.resolve()
+  }
+  return new Promise((resolve) => {
+    const onReady = () => resolve()
+    document.addEventListener('DOMContentLoaded', onReady, { once: true })
+    ctx.onInvalidated(() => {
+      document.removeEventListener('DOMContentLoaded', onReady)
+      resolve()
+    })
+  })
 }
 
 export default defineContentScript({
   matches: ['<all_urls>'],
-  runAt: 'document_idle',
+  runAt: 'document_start',
   allFrames: false,
 
   async main(ctx) {
     if (window.top !== window.self) return
 
+    const domReadyPromise = whenDomReady(ctx)
     let mounted: MountedApp | undefined
     let mountPromise: Promise<MountedApp> | undefined
     let pendingOpen = false
     let services: Awaited<ReturnType<typeof createAppServices>> = null
+    let unsubscribeBadge: (() => void) | undefined
 
     const ensureMounted = (initiallyOpen: boolean): Promise<MountedApp> => {
-      if (mounted) return Promise.resolve(mounted)
+      if (initiallyOpen) {
+        pendingOpen = true
+      }
+      if (mounted) {
+        if (pendingOpen) {
+          mounted.open()
+          pendingOpen = false
+        }
+        return Promise.resolve(mounted)
+      }
       if (!services) {
         return Promise.reject(new Error('Services are not ready'))
       }
       if (!mountPromise) {
         const activeServices = services
         mountPromise = (async () => {
+          await domReadyPromise
+          if (ctx.isInvalid) {
+            throw new Error('Content script context invalidated')
+          }
+          let createdApp: MountedApp | undefined
           const ui = await createShadowRootUi(ctx, {
             name: 'userscript-plus-root',
             position: 'inline',
@@ -46,6 +78,7 @@ export default defineContentScript({
                 mode: 'page',
                 initiallyOpen: initiallyOpen || pendingOpen,
               })
+              createdApp = app
               mounted = app
               return app
             },
@@ -60,11 +93,18 @@ export default defineContentScript({
             throw new Error('Content script context invalidated')
           }
           ui.mount()
-          if (!mounted) {
+          if (!createdApp) {
             throw new Error('Failed to mount Userscript+ UI')
           }
-          return mounted
-        })()
+          if (pendingOpen) {
+            createdApp.open()
+            pendingOpen = false
+          }
+          return createdApp
+        })().catch((err) => {
+          mountPromise = undefined
+          throw err
+        })
       }
       return mountPromise
     }
@@ -75,6 +115,7 @@ export default defineContentScript({
       pendingOpen = true
       if (mounted) {
         mounted.open()
+        pendingOpen = false
         return
       }
       if (services && !isDomainDisabled(services.settings.value.value, services.domain)) {
@@ -87,6 +128,8 @@ export default defineContentScript({
     browser.runtime.onMessage.addListener(onMessage)
     ctx.onInvalidated(() => {
       browser.runtime.onMessage.removeListener(onMessage)
+      unsubscribeBadge?.()
+      unsubscribeBadge = undefined
       mounted?.destroy()
       mounted = undefined
     })
@@ -102,22 +145,38 @@ export default defineContentScript({
       if (ctx.isInvalid) return
 
       if (!services || isDomainDisabled(services.settings.value.value, services.domain)) {
-        await sendBadgeTotal(0)
+        await sendBadgeTotal(0, true)
         return
       }
 
-      await services.catalog.init()
+      const initPromise = services.catalog.init()
+      if (pendingOpen) {
+        void ensureMounted(true)
+          .then((app) => app.open())
+          .catch((err) => console.warn('[Userscript+]', err))
+      }
+
+      await initPromise
+      if (ctx.isInvalid) return
+
+      const badgeSub = subscribeCatalogBadge(
+        services.catalog.state,
+        ({ total, totalExact }) => sendBadgeTotal(total, totalExact),
+        () => ctx.isInvalid,
+      )
+      unsubscribeBadge = badgeSub.unsubscribe
+      await badgeSub.initialPromise
+
       if (ctx.isInvalid) return
 
       const state = services.catalog.state.value
-      await sendBadgeTotal(state.total ?? 0)
-
-      if (ctx.isInvalid) return
-
       if ((state.total ?? state.items.length) > 0 || pendingOpen) {
+        await domReadyPromise
+        if (ctx.isInvalid) return
         const app = await ensureMounted(pendingOpen)
         if (pendingOpen) {
           app.open()
+          pendingOpen = false
         }
       }
     } catch (err) {
