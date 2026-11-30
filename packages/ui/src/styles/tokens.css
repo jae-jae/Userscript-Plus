@@ -10,6 +10,11 @@
   --usp-t2: 220ms;
   --usp-t3: 320ms;
 
+  /* Scrollbars follow the theme; native form controls too. */
+  color-scheme: light;
+  --usp-scroll-thumb: rgba(22, 24, 29, 0.2);
+  --usp-scroll-thumb-hover: rgba(22, 24, 29, 0.36);
+
   /* Radii */
   --usp-radius-panel: 12px;
   --usp-radius-control: 7px;
@@ -41,6 +46,9 @@
 
 .usp-root[data-theme="dark"],
 .usp-root[data-resolved-theme="dark"] {
+  color-scheme: dark;
+  --usp-scroll-thumb: rgba(232, 234, 238, 0.2);
+  --usp-scroll-thumb-hover: rgba(232, 234, 238, 0.36);
   --usp-bg: #17191d;
   --usp-bg-2: #1e2126;
   --usp-bg-3: #262a30;
@@ -66,6 +74,9 @@
 
 @media (prefers-color-scheme: dark) {
   .usp-root[data-theme="system"]:not([data-resolved-theme="light"]) {
+    color-scheme: dark;
+    --usp-scroll-thumb: rgba(232, 234, 238, 0.2);
+    --usp-scroll-thumb-hover: rgba(232, 234, 238, 0.36);
     --usp-bg: #17191d;
     --usp-bg-2: #1e2126;
     --usp-bg-3: #262a30;

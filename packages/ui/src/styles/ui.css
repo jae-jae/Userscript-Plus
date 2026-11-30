@@ -1711,3 +1711,51 @@
 .usp-panel:focus-visible {
   outline: none;
 }
+
+/* Scrollbars: a slim rounded thumb on a transparent track, tinted for the current theme.
+   Chromium and Safari draw it from ::-webkit-scrollbar; Firefox uses the standard properties
+   (Chromium ignores ::-webkit-scrollbar when they are set, so they are scoped to Firefox). */
+.usp-body::-webkit-scrollbar,
+.usp-filter-popover::-webkit-scrollbar,
+.usp-locale-list::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.usp-body::-webkit-scrollbar-track,
+.usp-filter-popover::-webkit-scrollbar-track,
+.usp-locale-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.usp-body::-webkit-scrollbar-thumb,
+.usp-filter-popover::-webkit-scrollbar-thumb,
+.usp-locale-list::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--usp-scroll-thumb);
+  background-clip: padding-box;
+  min-height: 32px;
+}
+
+.usp-body::-webkit-scrollbar-thumb:hover,
+.usp-filter-popover::-webkit-scrollbar-thumb:hover,
+.usp-locale-list::-webkit-scrollbar-thumb:hover {
+  background: var(--usp-scroll-thumb-hover);
+  background-clip: padding-box;
+}
+
+.usp-body::-webkit-scrollbar-corner,
+.usp-filter-popover::-webkit-scrollbar-corner,
+.usp-locale-list::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .usp-body,
+  .usp-filter-popover,
+  .usp-locale-list {
+    scrollbar-width: thin;
+    scrollbar-color: var(--usp-scroll-thumb) transparent;
+  }
+}
