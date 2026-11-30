@@ -1759,3 +1759,9 @@
     scrollbar-color: var(--usp-scroll-thumb) transparent;
   }
 }
+
+/* Expanded row: the description opens up to three lines (full text stays in the tooltip). */
+.usp-panel .usp-card--open .usp-row-desc {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
