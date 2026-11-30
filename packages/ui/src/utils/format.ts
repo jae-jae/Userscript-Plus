@@ -76,6 +76,17 @@ export function formatInstalls(n: number, i18n: Translator): string {
   return i18n.formatNumber(n, { compact: true })
 }
 
+/** Format a catalog total, appending the locale's "+" indicator when it is still a lower bound. */
+export function formatCatalogTotal(
+  count: number,
+  totalExact: boolean | undefined,
+  i18n: Translator,
+  opts?: { compact?: boolean },
+): string {
+  const formatted = opts?.compact ? formatInstalls(count, i18n) : i18n.formatNumber(count)
+  return totalExact === false ? i18n.t('count.atLeast', { count: formatted }) : formatted
+}
+
 /** Scripts whose last code update is older than a year are shown as stale. */
 export function isStale(iso: string): boolean {
   const ms = Date.parse(iso)

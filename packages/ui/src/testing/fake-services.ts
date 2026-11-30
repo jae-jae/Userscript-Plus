@@ -35,6 +35,7 @@ export interface FakeServicesOptions {
   initialSettings?: Partial<Settings>
   pageSize?: number
   delayMs?: number
+  exactTotalDelayMs?: number
   failingSourceIds?: string[]
   totalOverride?: number | null
   uiLanguage?: string
@@ -46,6 +47,8 @@ export interface FakeAppServices extends AppServices {
   installedScripts: UserScript[]
   openedUrls: string[]
   setDelayMs(ms: number): void
+  setExactTotalDelayMs(ms: number): void
+  resolveExactTotal(overrideTotal?: number): void
   setFailingSources(ids: string[]): void
   setScripts(scripts: UserScript[]): void
 }
@@ -273,8 +276,19 @@ export function createFakeServices(options: FakeServicesOptions = {}): FakeAppSe
   const pageSize = options.pageSize ?? 25
 
   let delayMs = options.delayMs ?? 0
+  let exactTotalDelayMs = options.exactTotalDelayMs ?? 0
+  let totalOverride = options.totalOverride
   let failingSources = new Set(options.failingSourceIds ?? [])
   let allScripts = [...(options.scripts ?? [])]
+  let exactTotalTimer: ReturnType<typeof setTimeout> | null = null
+  let generation = 0
+
+  const clearExactTotalTimer = () => {
+    if (exactTotalTimer !== null) {
+      clearTimeout(exactTotalTimer)
+      exactTotalTimer = null
+    }
+  }
 
   const sourceConfigs: FakeSourceConfig[] = options.sources ?? [
     {
@@ -358,9 +372,44 @@ export function createFakeServices(options: FakeServicesOptions = {}): FakeAppSe
 
   const pageMap = new Map<string, number>()
 
+  const computeExactTotal = (progress: SourceProgress[], allFailed: boolean): number | null => {
+    if (totalOverride !== undefined) return totalOverride
+    const knownTotals = progress
+      .filter((p) => p.error === null)
+      .map((p) => allScripts.filter((s) => s.sourceId === p.sourceId).length)
+    if (knownTotals.length > 0) {
+      return knownTotals.reduce((acc, n) => acc + n, 0)
+    }
+    return allFailed ? null : 0
+  }
+
+  const resolveExactTotal = (overrideTotal?: number) => {
+    clearExactTotalTimer()
+    if (overrideTotal !== undefined) {
+      totalOverride = overrideTotal
+    }
+    const current = catalogState.value
+    if (current.status !== 'ready') return
+    const nextTotal = computeExactTotal(current.sources, false)
+    catalogState.value = {
+      ...current,
+      total: nextTotal,
+      totalExact: true,
+      sources: current.sources.map((p) => {
+        if (p.error !== null) return p
+        return {
+          ...p,
+          total: allScripts.filter((s) => s.sourceId === p.sourceId).length,
+        }
+      }),
+    }
+  }
+
   const loadPages = async (reset: boolean) => {
     const enabled = enabledSourceList()
     if (reset) {
+      generation += 1
+      clearExactTotalTimer()
       pageMap.clear()
       catalogState.value = {
         status: 'loading',
@@ -384,7 +433,9 @@ export function createFakeServices(options: FakeServicesOptions = {}): FakeAppSe
       }
     }
 
+    const runGeneration = generation
     await waitDelay()
+    if (runGeneration !== generation) return
 
     const prevItems = reset ? [] : [...catalogState.value.items]
     const seen = new Set(prevItems.map((s) => `${s.sourceId}:${s.id}`))
@@ -434,29 +485,55 @@ export function createFakeServices(options: FakeServicesOptions = {}): FakeAppSe
 
     const allFailed =
       enabled.length > 0 && nextProgress.every((p) => p.error !== null) && prevItems.length === 0
-    const knownTotals = nextProgress.map((p) => p.total).filter((t): t is number => t !== null)
-    const computedTotal =
-      options.totalOverride !== undefined
-        ? options.totalOverride
-        : knownTotals.length > 0
-          ? knownTotals.reduce((acc, n) => acc + n, 0)
-          : allFailed
-            ? null
-            : 0
+    const anyHasMore = nextProgress.some((p) => p.hasMore)
+    const shouldStayPending =
+      !allFailed && anyHasMore && (reset ? exactTotalDelayMs !== 0 : catalogState.value.totalExact === false)
+
+    if (!shouldStayPending) {
+      clearExactTotalTimer()
+    }
+
+    const finalProgress = shouldStayPending
+      ? nextProgress.map((p) => (p.hasMore ? { ...p, total: null } : p))
+      : nextProgress
+
+    const lowerBoundTotal = finalProgress
+      .filter((p) => p.error === null)
+      .reduce((acc, p) => {
+        if (!p.hasMore) {
+          return acc + allScripts.filter((s) => s.sourceId === p.sourceId).length
+        }
+        return acc + prevItems.filter((item) => item.sourceId === p.sourceId).length
+      }, 0)
+
+    const computedTotal = allFailed
+      ? null
+      : shouldStayPending
+        ? lowerBoundTotal
+        : computeExactTotal(finalProgress, false)
 
     catalogState.value = {
       status: allFailed ? 'error' : 'ready',
       items: prevItems,
       total: computedTotal,
-      hasMore: nextProgress.some((p) => p.hasMore),
+      totalExact: !shouldStayPending,
+      hasMore: anyHasMore,
       loadingMore: false,
       error: allFailed
-        ? nextProgress
+        ? finalProgress
             .map((p) => p.error)
             .filter(Boolean)
             .join('; ')
         : null,
-      sources: nextProgress,
+      sources: finalProgress,
+    }
+
+    if (reset && shouldStayPending && exactTotalDelayMs > 0 && Number.isFinite(exactTotalDelayMs)) {
+      exactTotalTimer = setTimeout(() => {
+        exactTotalTimer = null
+        if (runGeneration !== generation) return
+        resolveExactTotal()
+      }, exactTotalDelayMs)
     }
   }
 
@@ -509,6 +586,12 @@ export function createFakeServices(options: FakeServicesOptions = {}): FakeAppSe
     },
     setDelayMs(ms) {
       delayMs = ms
+    },
+    setExactTotalDelayMs(ms) {
+      exactTotalDelayMs = ms
+    },
+    resolveExactTotal(overrideTotal) {
+      resolveExactTotal(overrideTotal)
     },
     setFailingSources(ids) {
       failingSources = new Set(ids)

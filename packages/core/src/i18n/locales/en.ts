@@ -9,6 +9,7 @@ export const en = {
 
   'toast.scriptsForSite_one': '{formattedCount} script for {domain}',
   'toast.scriptsForSite_other': '{formattedCount} scripts for {domain}',
+  'count.atLeast': '{count}+',
 
   'panel.ariaLabel': 'Userscript+ scripts for {domain}',
   'panel.total_one': '{formattedCount} script',

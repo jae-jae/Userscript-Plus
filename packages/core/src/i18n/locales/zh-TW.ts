@@ -6,6 +6,7 @@ const messages: Partial<Messages> = {
   'app.tagline': '適用於目前網站的使用者腳本',
 
   'toast.scriptsForSite_other': '{domain} 有 {formattedCount} 個可用腳本',
+  'count.atLeast': '{count}+',
 
   'panel.ariaLabel': '{domain} 的 Userscript+ 腳本',
   'panel.total_other': '{formattedCount} 個腳本',
