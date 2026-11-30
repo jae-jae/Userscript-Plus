@@ -1,4 +1,4 @@
-import { signal } from '@preact/signals-core'
+import { effect, signal } from '@preact/signals-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createCatalog,
@@ -30,6 +30,16 @@ function makeScript(sourceId: string, id: string, overrides: Partial<UserScript>
     updatedAt: '2026-06-01T00:00:00.000Z',
     ...overrides,
   }
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (reason?: unknown) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
 }
 
 function makeAdapter(storage = memoryStore()): PlatformAdapter {
@@ -78,12 +88,14 @@ describe('createCatalog', () => {
 
     expect(catalog.state.value.status).toBe('idle')
     expect(catalog.state.value.total).toBeNull()
+    expect(catalog.state.value.totalExact).toBe(false)
 
     await catalog.init()
     expect(catalog.state.value).toEqual({
       status: 'ready',
       items: [],
       total: 0,
+      totalExact: true,
       hasMore: false,
       loadingMore: false,
       error: null,
@@ -202,15 +214,17 @@ describe('createCatalog', () => {
     })
 
     await catalog.init()
-    // s1 hasMore=true -> count()=99; s2 hasMore=false -> exact items.length=1 (count() not used)
+    // s1 hasMore=true -> count()=99; s2 hasMore=false -> exact items.length=1 (count() started in parallel, 500 ignored)
     expect(s1.count).toHaveBeenCalledTimes(1)
-    expect(s2.count).not.toHaveBeenCalled()
+    expect(s2.count).toHaveBeenCalledTimes(1)
     expect(catalog.state.value.total).toBe(100)
+    expect(catalog.state.value.totalExact).toBe(true)
     expect(catalog.state.value.hasMore).toBe(true)
 
     await catalog.loadAll()
     // After all pages loaded, s1 total becomes exact loaded count (3) -> 3 + 1 = 4
     expect(catalog.state.value.total).toBe(4)
+    expect(catalog.state.value.totalExact).toBe(true)
     expect(catalog.state.value.items.map((i) => `${i.sourceId}:${i.id}`)).toEqual([
       'gf:1',
       'gf:2',
@@ -494,5 +508,437 @@ describe('createCatalog', () => {
     await vi.waitFor(() => {
       expect(catalog.state.value.items.map((i) => i.id)).toEqual(['gf-ja', 'sf-ja'])
     })
+  })
+
+  it('resolves init() before a slow count(), shows estimate with totalExact: false, then updates via signal', async () => {
+    const adapter = makeAdapter()
+    const settings = createSettingsStore(namespacedStore(adapter.storage, 'usp'))
+    await settings.ready
+
+    const page1Def = deferred<SourcePage>()
+    const countDef = deferred<number | null>()
+
+    const s1: ScriptSource = {
+      id: 'gf',
+      name: 'GF',
+      homepage: 'https://gf.example',
+      nsfw: false,
+      defaultEnabled: true,
+      connectHosts: [],
+      list: vi.fn(() => page1Def.promise),
+      count: vi.fn(() => countDef.promise),
+      browseUrl: () => 'https://gf.example',
+    }
+
+    const catalog = createCatalog({
+      domain: 'v2ex.com',
+      sources: [s1],
+      settings,
+      adapter,
+      locale: signal<LocaleCode>('en'),
+    })
+
+    const observed: Array<{ status: string; total: number | null; totalExact?: boolean }> = []
+    const dispose = effect(() => {
+      const s = catalog.state.value
+      observed.push({ status: s.status, total: s.total, totalExact: s.totalExact })
+    })
+
+    const initPromise = catalog.init()
+    expect(catalog.state.value.status).toBe('loading')
+    expect(catalog.state.value.totalExact).toBe(false)
+
+    // Both list(1) and count() were kicked off concurrently
+    await vi.waitFor(() => {
+      expect(s1.list).toHaveBeenCalledTimes(1)
+      expect(s1.count).toHaveBeenCalledTimes(1)
+    })
+
+    // Page 1 settles while count() is still pending -> init() resolves immediately
+    page1Def.resolve({
+      items: [makeScript('gf', '1'), makeScript('gf', '2')],
+      page: 1,
+      hasMore: true,
+    })
+    await initPromise
+
+    expect(catalog.state.value.status).toBe('ready')
+    expect(catalog.state.value.total).toBe(2)
+    expect(catalog.state.value.totalExact).toBe(false)
+    expect(catalog.state.value.hasMore).toBe(true)
+
+    // Slow count() finally resolves -> signal updates to exact total
+    countDef.resolve(147)
+    await vi.waitFor(() => {
+      expect(catalog.state.value.totalExact).toBe(true)
+    })
+    expect(catalog.state.value.total).toBe(147)
+    expect(catalog.state.value.sources[0]?.total).toBe(147)
+    expect(observed).toEqual([
+      { status: 'idle', total: null, totalExact: false },
+      { status: 'loading', total: null, totalExact: false },
+      { status: 'ready', total: 2, totalExact: false },
+      { status: 'ready', total: 147, totalExact: true },
+    ])
+
+    dispose()
+  })
+
+  it('uses count() immediately when count() resolves before page 1 settles', async () => {
+    const adapter = makeAdapter()
+    const settings = createSettingsStore(namespacedStore(adapter.storage, 'usp'))
+    await settings.ready
+
+    const page1Def = deferred<SourcePage>()
+    const countDef = deferred<number | null>()
+
+    const s1: ScriptSource = {
+      id: 'gf',
+      name: 'GF',
+      homepage: 'https://gf.example',
+      nsfw: false,
+      defaultEnabled: true,
+      connectHosts: [],
+      list: vi.fn(() => page1Def.promise),
+      count: vi.fn(() => countDef.promise),
+      browseUrl: () => 'https://gf.example',
+    }
+
+    const catalog = createCatalog({
+      domain: 'github.com',
+      sources: [s1],
+      settings,
+      adapter,
+      locale: signal<LocaleCode>('en'),
+    })
+
+    const initPromise = catalog.init()
+    await vi.waitFor(() => expect(s1.count).toHaveBeenCalledTimes(1))
+
+    // Count resolves before page 1 settles; state stays loading until page 1 settles
+    countDef.resolve(88)
+    await Promise.resolve()
+    expect(catalog.state.value.status).toBe('loading')
+
+    page1Def.resolve({ items: [makeScript('gf', '1')], page: 1, hasMore: true })
+    await initPromise
+
+    expect(catalog.state.value.status).toBe('ready')
+    expect(catalog.state.value.total).toBe(88)
+    expect(catalog.state.value.totalExact).toBe(true)
+  })
+
+  it('treats hasMore: false as exact without waiting for count() and ignores its eventual result', async () => {
+    const adapter = makeAdapter()
+    const settings = createSettingsStore(namespacedStore(adapter.storage, 'usp'))
+    await settings.ready
+
+    const countDef = deferred<number | null>()
+
+    const s1: ScriptSource = {
+      id: 'gf',
+      name: 'GF',
+      homepage: 'https://gf.example',
+      nsfw: false,
+      defaultEnabled: true,
+      connectHosts: [],
+      list: vi.fn(async () => ({
+        items: [makeScript('gf', '1'), makeScript('gf', '2')],
+        page: 1,
+        hasMore: false,
+      })),
+      count: vi.fn(() => countDef.promise),
+      browseUrl: () => 'https://gf.example',
+    }
+
+    const catalog = createCatalog({
+      domain: 'example.com',
+      sources: [s1],
+      settings,
+      adapter,
+      locale: signal<LocaleCode>('en'),
+    })
+
+    let stateUpdates = 0
+    const dispose = effect(() => {
+      void catalog.state.value
+      stateUpdates++
+    })
+
+    await catalog.init()
+    expect(catalog.state.value.status).toBe('ready')
+    expect(catalog.state.value.total).toBe(2)
+    expect(catalog.state.value.totalExact).toBe(true)
+
+    const updatesBeforeLateCount = stateUpdates
+    // Even if count() later resolves with a different number, it is ignored
+    countDef.resolve(500)
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(catalog.state.value.total).toBe(2)
+    expect(catalog.state.value.totalExact).toBe(true)
+    expect(stateUpdates).toBe(updatesBeforeLateCount)
+    dispose()
+  })
+
+  it('keeps estimate with totalExact: false when count() rejects or resolves to null', async () => {
+    const adapter = makeAdapter()
+    const settings = createSettingsStore(namespacedStore(adapter.storage, 'usp'))
+    await settings.ready
+
+    const countRejectDef = deferred<number | null>()
+    const s1: ScriptSource = {
+      id: 'gf',
+      name: 'GF',
+      homepage: 'https://gf.example',
+      nsfw: false,
+      defaultEnabled: true,
+      connectHosts: [],
+      list: vi.fn(async () => ({
+        items: [makeScript('gf', '1'), makeScript('gf', '2'), makeScript('gf', '3')],
+        page: 1,
+        hasMore: true,
+      })),
+      count: vi.fn(() => countRejectDef.promise),
+      browseUrl: () => 'https://gf.example',
+    }
+
+    const catalog1 = createCatalog({
+      domain: 'reject.example',
+      sources: [s1],
+      settings,
+      adapter,
+      locale: signal<LocaleCode>('en'),
+    })
+
+    await catalog1.init()
+    expect(catalog1.state.value.total).toBe(3)
+    expect(catalog1.state.value.totalExact).toBe(false)
+
+    countRejectDef.reject(new Error('count failed'))
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(catalog1.state.value.status).toBe('ready')
+    expect(catalog1.state.value.error).toBeNull()
+    expect(catalog1.state.value.total).toBe(3)
+    expect(catalog1.state.value.totalExact).toBe(false)
+
+    const countNullDef = deferred<number | null>()
+    const s2: ScriptSource = {
+      ...s1,
+      count: vi.fn(() => countNullDef.promise),
+    }
+    const catalog2 = createCatalog({
+      domain: 'null.example',
+      sources: [s2],
+      settings,
+      adapter,
+      locale: signal<LocaleCode>('en'),
+    })
+
+    await catalog2.init()
+    countNullDef.resolve(null)
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(catalog2.state.value.status).toBe('ready')
+    expect(catalog2.state.value.error).toBeNull()
+    expect(catalog2.state.value.total).toBe(3)
+    expect(catalog2.state.value.totalExact).toBe(false)
+  })
+
+  it('ignores late count() results from a previous generation after reload() or re-init', async () => {
+    const adapter = makeAdapter()
+    const settings = createSettingsStore(namespacedStore(adapter.storage, 'usp'))
+    await settings.ready
+
+    const countGen1 = deferred<number | null>()
+    const countGen2 = deferred<number | null>()
+    const countGen3 = deferred<number | null>()
+    const countDefs = [countGen1, countGen2, countGen3]
+    let callIdx = 0
+
+    const s1: ScriptSource = {
+      id: 'gf',
+      name: 'GF',
+      homepage: 'https://gf.example',
+      nsfw: false,
+      defaultEnabled: true,
+      connectHosts: [],
+      list: vi.fn(async (_d, _p, ctx) => ({
+        items: [makeScript('gf', `${ctx.locale}-1`)],
+        page: 1,
+        hasMore: true,
+      })),
+      count: vi.fn(() => countDefs[callIdx++]?.promise ?? Promise.resolve(null)),
+      browseUrl: () => 'https://gf.example',
+    }
+
+    const locale = signal<LocaleCode>('en')
+    const catalog = createCatalog({
+      domain: 'github.com',
+      sources: [s1],
+      settings,
+      adapter,
+      locale,
+    })
+
+    await catalog.init()
+    expect(catalog.state.value.total).toBe(1)
+    expect(catalog.state.value.totalExact).toBe(false)
+
+    // Reload starts generation 2 while gen 1 count is still pending
+    await catalog.reload()
+    expect(catalog.state.value.total).toBe(1)
+    expect(catalog.state.value.totalExact).toBe(false)
+
+    // Late gen 1 count resolves -> must be ignored
+    countGen1.resolve(999)
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(catalog.state.value.total).toBe(1)
+    expect(catalog.state.value.totalExact).toBe(false)
+
+    // Locale change starts generation 3 while gen 2 count is still pending
+    locale.value = 'ja'
+    await vi.waitFor(() => {
+      expect(catalog.state.value.items.map((i) => i.id)).toEqual(['ja-1'])
+    })
+
+    // Late gen 2 count rejects -> must be ignored with no unhandled rejection
+    countGen2.reject(new Error('stale abort error'))
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(catalog.state.value.status).toBe('ready')
+    expect(catalog.state.value.total).toBe(1)
+    expect(catalog.state.value.totalExact).toBe(false)
+
+    // Current gen 3 count resolves -> updates state
+    countGen3.resolve(42)
+    await vi.waitFor(() => {
+      expect(catalog.state.value.totalExact).toBe(true)
+    })
+    expect(catalog.state.value.total).toBe(42)
+  })
+
+  it('makes total exact when loadAll() reaches the last page and ignores late count()', async () => {
+    const adapter = makeAdapter()
+    const settings = createSettingsStore(namespacedStore(adapter.storage, 'usp'))
+    await settings.ready
+
+    const countDef = deferred<number | null>()
+
+    const s1: ScriptSource = {
+      id: 'gf',
+      name: 'GF',
+      homepage: 'https://gf.example',
+      nsfw: false,
+      defaultEnabled: true,
+      connectHosts: [],
+      list: vi.fn(async (_d, page) => {
+        if (page === 1) {
+          return { items: [makeScript('gf', '1'), makeScript('gf', '2')], page: 1, hasMore: true }
+        }
+        return { items: [makeScript('gf', '3')], page: 2, hasMore: false }
+      }),
+      count: vi.fn(() => countDef.promise),
+      browseUrl: () => 'https://gf.example',
+    }
+
+    const catalog = createCatalog({
+      domain: 'github.com',
+      sources: [s1],
+      settings,
+      adapter,
+      locale: signal<LocaleCode>('en'),
+    })
+
+    await catalog.init()
+    expect(catalog.state.value.total).toBe(2)
+    expect(catalog.state.value.totalExact).toBe(false)
+
+    await catalog.loadAll()
+    expect(catalog.state.value.total).toBe(3)
+    expect(catalog.state.value.totalExact).toBe(true)
+    expect(catalog.state.value.hasMore).toBe(false)
+
+    // Late count() resolving after loadAll() must not overwrite the loaded exact total
+    countDef.resolve(99)
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(catalog.state.value.total).toBe(3)
+    expect(catalog.state.value.totalExact).toBe(true)
+  })
+
+  it('tracks mixed exactness across two sources until all pending counts settle', async () => {
+    const adapter = makeAdapter()
+    const settings = createSettingsStore(namespacedStore(adapter.storage, 'usp'))
+    await settings.ready
+
+    const s1CountDef = deferred<number | null>()
+    const s2CountDef = deferred<number | null>()
+
+    const s1: ScriptSource = {
+      id: 's1',
+      name: 'S1',
+      homepage: 'https://s1.example',
+      nsfw: false,
+      defaultEnabled: true,
+      connectHosts: [],
+      list: vi.fn(async () => ({
+        items: [makeScript('s1', '1'), makeScript('s1', '2')],
+        page: 1,
+        hasMore: true,
+      })),
+      count: vi.fn(() => s1CountDef.promise),
+      browseUrl: () => 'https://s1.example',
+    }
+
+    const s2: ScriptSource = {
+      id: 's2',
+      name: 'S2',
+      homepage: 'https://s2.example',
+      nsfw: false,
+      defaultEnabled: true,
+      connectHosts: [],
+      list: vi.fn(async () => ({
+        items: [makeScript('s2', '10')],
+        page: 1,
+        hasMore: true,
+      })),
+      count: vi.fn(() => s2CountDef.promise),
+      browseUrl: () => 'https://s2.example',
+    }
+
+    const catalog = createCatalog({
+      domain: 'github.com',
+      sources: [s1, s2],
+      settings,
+      adapter,
+      locale: signal<LocaleCode>('en'),
+    })
+
+    const initPromise = catalog.init()
+    await vi.waitFor(() => {
+      expect(s1.count).toHaveBeenCalledTimes(1)
+      expect(s2.count).toHaveBeenCalledTimes(1)
+    })
+
+    // s1 count resolves fast; s2 count is still pending
+    s1CountDef.resolve(50)
+    await initPromise
+
+    // s1 exact (50) + s2 estimate (1) = 51, but totalExact is false because s2 is not exact yet
+    expect(catalog.state.value.total).toBe(51)
+    expect(catalog.state.value.totalExact).toBe(false)
+
+    // s2 count resolves later -> total becomes exact (50 + 25 = 75)
+    s2CountDef.resolve(25)
+    await vi.waitFor(() => {
+      expect(catalog.state.value.totalExact).toBe(true)
+    })
+    expect(catalog.state.value.total).toBe(75)
   })
 })
