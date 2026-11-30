@@ -26,9 +26,15 @@ const rawMessages: Partial<Messages> & PluralMessages<'many'> = {
   'panel.settings': 'Impostazioni',
   'panel.close': 'Chiudi pannello',
 
-  'panel.search.placeholder': 'Cerca script… (/)',
+  'panel.search.placeholder': 'Cerca nome, descrizione, autore',
   'panel.search.label': 'Cerca script',
   'panel.search.clear': 'Cancella ricerca',
+
+  'panel.col.script': 'Script',
+  'panel.col.daily': 'Giorno',
+  'panel.col.total': 'Totale',
+  'panel.col.rating': 'Voto',
+  'panel.col.updated': 'Aggiorn.',
 
   'panel.sort.label': 'Ordina per',
   'panel.sort.relevance': 'Rilevanza',
@@ -43,6 +49,7 @@ const rawMessages: Partial<Messages> & PluralMessages<'many'> = {
 
   'panel.filters.button': 'Filtri',
   'panel.filters.title': 'Filtra script',
+  'panel.filters.moreSorting': 'Altri ordinamenti',
   'panel.filters.language': 'Lingua dello script',
   'panel.filters.languageEmpty': 'Nessun tag lingua negli script caricati',
   'panel.filters.minInstalls': 'Installazioni minime',
@@ -74,9 +81,10 @@ const rawMessages: Partial<Messages> & PluralMessages<'many'> = {
   'panel.error.fallback': 'Tutte le fonti abilitate non hanno risposto.',
 
   'card.install': 'Installa',
-
-  'card.installUnsafe': 'Installazione disattivata: URL di installazione non sicuro',
   'card.installAria': 'Installa {name}',
+  'card.installUnsafe': 'Installazione disattivata: URL di installazione non sicuro',
+  'card.opening': 'Apertura…',
+  'card.opened': 'Aperto',
   'card.more': 'Altro',
   'card.less': 'Meno',
   'card.version': 'v{version}',
@@ -85,7 +93,10 @@ const rawMessages: Partial<Messages> & PluralMessages<'many'> = {
   'card.totalInstalls': '{count} install.',
   'card.totalInstallsTitle': '{count} installazioni totali',
   'card.ratingsTitle': 'Valutazioni: {good} buone, {ok} ok, {bad} negative',
+  'card.noRatings': 'Nessuna valutazione',
   'card.updated': 'Aggiornato {relative}',
+  'card.updatedDate': 'Aggiornato il {date}',
+  'card.narrowMeta': '{daily} · {total} · {rating} · {updated}',
   'card.details': 'Dettagli',
   'card.created': 'Creato',
   'card.codeSize': 'Dimensione',
@@ -93,6 +104,8 @@ const rawMessages: Partial<Messages> & PluralMessages<'many'> = {
   'card.sourcePage': 'Pagina sorgente',
   'card.unknownAuthor': 'Sconosciuto',
 
+  'footer.loadedScroll': 'Caricati {loaded} / {total} · Scorri per caricare altro',
+  'footer.loadedAll': '{count} caricati',
   'footer.viewAllOn': 'Vedi tutto su {source}',
   'footer.hideOnSite': 'Non mostrare su questo sito',
   'footer.unhideOnSite': 'Mostra su questo sito',

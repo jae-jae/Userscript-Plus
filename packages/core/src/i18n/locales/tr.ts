@@ -20,9 +20,15 @@ const messages: Partial<Messages> = {
   'panel.settings': 'Ayarlar',
   'panel.close': 'Paneli kapat',
 
-  'panel.search.placeholder': 'Betik ara… (/)',
+  'panel.search.placeholder': 'Ad, açıklama, yazar ara',
   'panel.search.label': 'Betik ara',
   'panel.search.clear': 'Aramayı temizle',
+
+  'panel.col.script': 'Betik',
+  'panel.col.daily': 'Günlük',
+  'panel.col.total': 'Toplam',
+  'panel.col.rating': 'Puan',
+  'panel.col.updated': 'Günc.',
 
   'panel.sort.label': 'Sırala',
   'panel.sort.relevance': 'İlgi düzeyi',
@@ -37,6 +43,7 @@ const messages: Partial<Messages> = {
 
   'panel.filters.button': 'Filtreler',
   'panel.filters.title': 'Betikleri filtrele',
+  'panel.filters.moreSorting': 'Diğer sıralama',
   'panel.filters.language': 'Betik dili',
   'panel.filters.languageEmpty': 'Yüklenen betiklerde dil etiketi yok',
   'panel.filters.minInstalls': 'En az yükleme',
@@ -68,9 +75,10 @@ const messages: Partial<Messages> = {
   'panel.error.fallback': 'Etkinleştirilmiş tüm kaynaklar yanıt vermedi.',
 
   'card.install': 'Yükle',
-
-  'card.installUnsafe': 'Kurulum devre dışı: güvenli olmayan kurulum adresi',
   'card.installAria': '{name} betiğini yükle',
+  'card.installUnsafe': 'Kurulum devre dışı: güvenli olmayan kurulum adresi',
+  'card.opening': 'Açılıyor…',
+  'card.opened': 'Açıldı',
   'card.more': 'Daha fazla',
   'card.less': 'Daha az',
   'card.version': 'v{version}',
@@ -79,7 +87,10 @@ const messages: Partial<Messages> = {
   'card.totalInstalls': '{count} yükleme',
   'card.totalInstallsTitle': 'Toplam {count} yükleme',
   'card.ratingsTitle': 'Puanlar: {good} iyi, {ok} orta, {bad} kötü',
+  'card.noRatings': 'Puan yok',
   'card.updated': 'Güncellendi: {relative}',
+  'card.updatedDate': 'Güncellendi: {date}',
+  'card.narrowMeta': '{daily} · {total} · {rating} · {updated}',
   'card.details': 'Ayrıntılar',
   'card.created': 'Oluşturulma',
   'card.codeSize': 'Boyut',
@@ -87,6 +98,8 @@ const messages: Partial<Messages> = {
   'card.sourcePage': 'Kaynak sayfası',
   'card.unknownAuthor': 'Bilinmiyor',
 
+  'footer.loadedScroll': '{loaded} / {total} yüklendi · Devamı için kaydırın',
+  'footer.loadedAll': '{count} yüklendi',
   'footer.viewAllOn': 'Tümünü {source} üzerinde gör',
   'footer.hideOnSite': 'Bu sitede gizle',
   'footer.unhideOnSite': 'Bu sitede göster',

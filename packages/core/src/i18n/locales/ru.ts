@@ -29,9 +29,15 @@ const rawMessages: Partial<Messages> & PluralMessages<'few' | 'many'> = {
   'panel.settings': 'Настройки',
   'panel.close': 'Закрыть панель',
 
-  'panel.search.placeholder': 'Поиск скриптов… (/)',
+  'panel.search.placeholder': 'Поиск по названию, описанию, автору',
   'panel.search.label': 'Поиск скриптов',
   'panel.search.clear': 'Очистить поиск',
+
+  'panel.col.script': 'Скрипт',
+  'panel.col.daily': 'День',
+  'panel.col.total': 'Всего',
+  'panel.col.rating': 'Рейтинг',
+  'panel.col.updated': 'Обновл.',
 
   'panel.sort.label': 'Сортировка',
   'panel.sort.relevance': 'По релевантности',
@@ -46,6 +52,7 @@ const rawMessages: Partial<Messages> & PluralMessages<'few' | 'many'> = {
 
   'panel.filters.button': 'Фильтры',
   'panel.filters.title': 'Фильтр скриптов',
+  'panel.filters.moreSorting': 'Другая сортировка',
   'panel.filters.language': 'Язык скрипта',
   'panel.filters.languageEmpty': 'В загруженных скриптах нет языковых меток',
   'panel.filters.minInstalls': 'Минимум установок',
@@ -77,9 +84,10 @@ const rawMessages: Partial<Messages> & PluralMessages<'few' | 'many'> = {
   'panel.error.fallback': 'Все включённые источники не ответили.',
 
   'card.install': 'Установить',
-
-  'card.installUnsafe': 'Установка отключена: небезопасная ссылка установки',
   'card.installAria': 'Установить {name}',
+  'card.installUnsafe': 'Установка отключена: небезопасная ссылка установки',
+  'card.opening': 'Открытие…',
+  'card.opened': 'Открыто',
   'card.more': 'Подробнее',
   'card.less': 'Свернуть',
   'card.version': 'v{version}',
@@ -88,7 +96,10 @@ const rawMessages: Partial<Messages> & PluralMessages<'few' | 'many'> = {
   'card.totalInstalls': '{count} уст.',
   'card.totalInstallsTitle': '{count} всего установок',
   'card.ratingsTitle': 'Оценки: {good} хорошо, {ok} нормально, {bad} плохо',
+  'card.noRatings': 'Нет оценок',
   'card.updated': 'Обновлён {relative}',
+  'card.updatedDate': 'Обновлён {date}',
+  'card.narrowMeta': '{daily} · {total} · {rating} · {updated}',
   'card.details': 'Детали',
   'card.created': 'Создан',
   'card.codeSize': 'Размер',
@@ -96,6 +107,8 @@ const rawMessages: Partial<Messages> & PluralMessages<'few' | 'many'> = {
   'card.sourcePage': 'Страница скрипта',
   'card.unknownAuthor': 'Неизвестный автор',
 
+  'footer.loadedScroll': 'Загружено {loaded} / {total} · Прокрутите дальше',
+  'footer.loadedAll': 'Загружено: {count}',
   'footer.viewAllOn': 'Открыть все на {source}',
   'footer.hideOnSite': 'Скрыть на этом сайте',
   'footer.unhideOnSite': 'Показывать на этом сайте',

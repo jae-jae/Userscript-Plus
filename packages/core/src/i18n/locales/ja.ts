@@ -17,9 +17,15 @@ const messages: Partial<Messages> = {
   'panel.settings': '設定',
   'panel.close': 'パネルを閉じる',
 
-  'panel.search.placeholder': 'スクリプトを検索… (/)',
+  'panel.search.placeholder': '名前・説明・作者を検索',
   'panel.search.label': 'スクリプトを検索',
   'panel.search.clear': '検索をクリア',
+
+  'panel.col.script': 'スクリプト',
+  'panel.col.daily': '日間',
+  'panel.col.total': '総数',
+  'panel.col.rating': '評価',
+  'panel.col.updated': '更新',
 
   'panel.sort.label': '並び替え',
   'panel.sort.relevance': '関連度',
@@ -34,6 +40,7 @@ const messages: Partial<Messages> = {
 
   'panel.filters.button': 'フィルター',
   'panel.filters.title': 'スクリプトを絞り込む',
+  'panel.filters.moreSorting': 'その他の並び替え',
   'panel.filters.language': 'スクリプト言語',
   'panel.filters.languageEmpty': '読み込み済みスクリプトに言語タグがありません',
   'panel.filters.minInstalls': '最小インストール数',
@@ -65,9 +72,10 @@ const messages: Partial<Messages> = {
   'panel.error.fallback': '有効なすべてのソースからの応答がありませんでした。',
 
   'card.install': 'インストール',
-
-  'card.installUnsafe': 'インストール無効：安全でないインストール URL',
   'card.installAria': '{name} をインストール',
+  'card.installUnsafe': 'インストール無効：安全でないインストール URL',
+  'card.opening': '開く…',
+  'card.opened': '開きました',
   'card.more': 'もっと見る',
   'card.less': '折りたたむ',
   'card.version': 'v{version}',
@@ -76,7 +84,10 @@ const messages: Partial<Messages> = {
   'card.totalInstalls': '{count} インストール',
   'card.totalInstallsTitle': '総インストール: {count}',
   'card.ratingsTitle': '評価: 良い {good} / 普通 {ok} / 悪い {bad}',
+  'card.noRatings': '評価なし',
   'card.updated': '更新: {relative}',
+  'card.updatedDate': '更新: {date}',
+  'card.narrowMeta': '{daily} · {total} · {rating} · {updated}',
   'card.details': '詳細',
   'card.created': '作成日',
   'card.codeSize': 'サイズ',
@@ -84,6 +95,8 @@ const messages: Partial<Messages> = {
   'card.sourcePage': '配布ページ',
   'card.unknownAuthor': '不明',
 
+  'footer.loadedScroll': '{loaded} / {total} 件読み込み済み · スクロールでさらに読み込み',
+  'footer.loadedAll': '{count} 件読み込み済み',
   'footer.viewAllOn': '{source} ですべて表示',
   'footer.hideOnSite': 'このサイトで非表示',
   'footer.unhideOnSite': 'このサイトで表示',

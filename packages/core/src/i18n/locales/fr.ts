@@ -26,9 +26,15 @@ const rawMessages: Partial<Messages> & PluralMessages<'many'> = {
   'panel.settings': 'Paramètres',
   'panel.close': 'Fermer le panneau',
 
-  'panel.search.placeholder': 'Rechercher des scripts… (/)',
+  'panel.search.placeholder': 'Rechercher par nom, description, auteur',
   'panel.search.label': 'Rechercher des scripts',
   'panel.search.clear': 'Effacer la recherche',
+
+  'panel.col.script': 'Script',
+  'panel.col.daily': 'Jour',
+  'panel.col.total': 'Total',
+  'panel.col.rating': 'Note',
+  'panel.col.updated': 'MàJ',
 
   'panel.sort.label': 'Trier par',
   'panel.sort.relevance': 'Pertinence',
@@ -43,6 +49,7 @@ const rawMessages: Partial<Messages> & PluralMessages<'many'> = {
 
   'panel.filters.button': 'Filtres',
   'panel.filters.title': 'Filtrer les scripts',
+  'panel.filters.moreSorting': 'Plus de tris',
   'panel.filters.language': 'Langue du script',
   'panel.filters.languageEmpty': 'Aucune balise de langue dans les scripts chargés',
   'panel.filters.minInstalls': 'Installations minimum',
@@ -74,9 +81,10 @@ const rawMessages: Partial<Messages> & PluralMessages<'many'> = {
   'panel.error.fallback': 'Toutes les sources activées ont échoué.',
 
   'card.install': 'Installer',
-
-  'card.installUnsafe': "Installation désactivée : URL d'installation non sûre",
   'card.installAria': 'Installer {name}',
+  'card.installUnsafe': "Installation désactivée : URL d'installation non sûre",
+  'card.opening': 'Ouverture…',
+  'card.opened': 'Ouvert',
   'card.more': 'Plus',
   'card.less': 'Moins',
   'card.version': 'v{version}',
@@ -85,7 +93,10 @@ const rawMessages: Partial<Messages> & PluralMessages<'many'> = {
   'card.totalInstalls': '{count} install.',
   'card.totalInstallsTitle': '{count} installations au total',
   'card.ratingsTitle': 'Notes : {good} bien, {ok} correct, {bad} mauvais',
+  'card.noRatings': 'Aucune note',
   'card.updated': 'Mis à jour {relative}',
+  'card.updatedDate': 'Mis à jour le {date}',
+  'card.narrowMeta': '{daily} · {total} · {rating} · {updated}',
   'card.details': 'Détails',
   'card.created': 'Créé le',
   'card.codeSize': 'Taille',
@@ -93,6 +104,8 @@ const rawMessages: Partial<Messages> & PluralMessages<'many'> = {
   'card.sourcePage': 'Page source',
   'card.unknownAuthor': 'Inconnu',
 
+  'footer.loadedScroll': '{loaded} / {total} chargés · Faites défiler pour charger plus',
+  'footer.loadedAll': '{count} chargé(s)',
   'footer.viewAllOn': 'Tout voir sur {source}',
   'footer.hideOnSite': 'Masquer sur ce site',
   'footer.unhideOnSite': 'Afficher sur ce site',

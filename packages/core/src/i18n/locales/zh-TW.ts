@@ -17,9 +17,15 @@ const messages: Partial<Messages> = {
   'panel.settings': '設定',
   'panel.close': '關閉面板',
 
-  'panel.search.placeholder': '搜尋腳本… (/)',
+  'panel.search.placeholder': '搜尋名稱、描述、作者',
   'panel.search.label': '搜尋腳本',
   'panel.search.clear': '清除搜尋',
+
+  'panel.col.script': '腳本',
+  'panel.col.daily': '日裝',
+  'panel.col.total': '總裝',
+  'panel.col.rating': '好評',
+  'panel.col.updated': '更新',
 
   'panel.sort.label': '排序方式',
   'panel.sort.relevance': '相關度',
@@ -34,6 +40,7 @@ const messages: Partial<Messages> = {
 
   'panel.filters.button': '篩選',
   'panel.filters.title': '篩選腳本',
+  'panel.filters.moreSorting': '更多排序',
   'panel.filters.language': '腳本語言',
   'panel.filters.languageEmpty': '已載入的腳本中沒有語言標籤',
   'panel.filters.minInstalls': '最低安裝數',
@@ -65,9 +72,10 @@ const messages: Partial<Messages> = {
   'panel.error.fallback': '所有已啟用的腳本來源皆未回應。',
 
   'card.install': '安裝',
-
-  'card.installUnsafe': '已停用安裝：安裝連結不安全',
   'card.installAria': '安裝 {name}',
+  'card.installUnsafe': '已停用安裝：安裝連結不安全',
+  'card.opening': '開啟中…',
+  'card.opened': '已開啟',
   'card.more': '展開',
   'card.less': '收合',
   'card.version': 'v{version}',
@@ -76,7 +84,10 @@ const messages: Partial<Messages> = {
   'card.totalInstalls': '{count} 次安裝',
   'card.totalInstallsTitle': '總安裝 {count} 次',
   'card.ratingsTitle': '評分：{good} 好評 / {ok} 普通 / {bad} 負評',
+  'card.noRatings': '尚無評分',
   'card.updated': '更新於 {relative}',
+  'card.updatedDate': '更新於 {date}',
+  'card.narrowMeta': '{daily} · {total} · {rating} · {updated}',
   'card.details': '詳細資訊',
   'card.created': '建立於',
   'card.codeSize': '大小',
@@ -84,6 +95,8 @@ const messages: Partial<Messages> = {
   'card.sourcePage': '來源頁面',
   'card.unknownAuthor': '未知作者',
 
+  'footer.loadedScroll': '已載入 {loaded} / {total} · 捲動載入更多',
+  'footer.loadedAll': '已載入 {count} 個',
   'footer.viewAllOn': '在 {source} 檢視全部',
   'footer.hideOnSite': '在此網站隱藏',
   'footer.unhideOnSite': '在此網站顯示',
