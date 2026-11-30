@@ -1021,7 +1021,7 @@
   margin: 2px 0 0;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   overflow: hidden;
   color: var(--usp-text-2);
   font-size: 12.5px;
@@ -1159,6 +1159,30 @@
 
 .usp-get--busy .usp-get-ico {
   display: none;
+}
+
+/* Wide rows: the description sits on its own line spanning the whole row, under the name and the
+   figure columns; expanded details follow on a third line with the same span. */
+.usp-panel:not([data-narrow="true"]) .usp-row-main {
+  display: contents;
+}
+
+.usp-panel:not([data-narrow="true"]) .usp-row-head {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.usp-panel:not([data-narrow="true"]) .usp-card > .usp-dot,
+.usp-panel:not([data-narrow="true"]) .usp-card > .usp-row-num,
+.usp-panel:not([data-narrow="true"]) .usp-card > .usp-row-rate,
+.usp-panel:not([data-narrow="true"]) .usp-card > .usp-get {
+  grid-row: 1;
+}
+
+.usp-panel:not([data-narrow="true"]) .usp-row-desc {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  margin-top: 3px;
 }
 
 /* Narrow row layout */
@@ -1743,4 +1767,10 @@
     transition-delay: 0ms;
     scroll-behavior: auto;
   }
+}
+
+/* Wide rows: expanded details span the row on a third line. */
+.usp-panel:not([data-narrow="true"]) .usp-row-more {
+  grid-column: 2 / -1;
+  grid-row: 3;
 }
