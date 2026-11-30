@@ -90,6 +90,7 @@ export const en = {
   'card.totalInstallsTitle': '{count} total installs',
   'card.ratingsTitle': 'Ratings: {good} good, {ok} ok, {bad} bad',
   'card.noRatings': 'No ratings',
+  'card.lowRating': '{pct}% positive',
   'card.updated': 'Updated {relative}',
   'card.updatedDate': 'Updated {date}',
   'card.narrowMeta': '{daily} · {total} · {rating} · {updated}',

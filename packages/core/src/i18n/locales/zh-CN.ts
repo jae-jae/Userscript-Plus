@@ -85,6 +85,7 @@ const messages: Partial<Messages> = {
   'card.totalInstallsTitle': '总安装 {count} 次',
   'card.ratingsTitle': '评分：{good} 好评 / {ok} 一般 / {bad} 差评',
   'card.noRatings': '暂无评分',
+  'card.lowRating': '好评仅 {pct}%',
   'card.updated': '更新于 {relative}',
   'card.updatedDate': '更新于 {date}',
   'card.narrowMeta': '{daily} · {total} · {rating} · {updated}',

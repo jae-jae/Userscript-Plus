@@ -2,7 +2,14 @@ import { useSignal } from '@preact/signals'
 import type { AppServices, UserScript } from '@usp/core'
 import type { JSX } from 'preact'
 import { useEffect, useRef } from 'preact/hooks'
-import { formatBytes, getFreshness, getRatingPercent, isSafeHttpUrl } from '../utils/format'
+import {
+  formatBytes,
+  formatInstalls,
+  getRatingPercent,
+  isSafeHttpUrl,
+  isStale,
+  LOW_RATING_PCT,
+} from '../utils/format'
 import { CheckIcon, ChevronRightIcon, DownloadIcon } from './Icons'
 
 interface ScriptCardProps {
@@ -55,9 +62,9 @@ export function ScriptCard({
   const safeInstallUrl = isSafeHttpUrl(script.installUrl) ? script.installUrl : undefined
   const safeSupportUrl = isSafeHttpUrl(script.supportUrl) ? script.supportUrl : undefined
 
-  const dailyCompact = i18n.formatNumber(script.dailyInstalls, { compact: true })
+  const dailyCompact = formatInstalls(script.dailyInstalls, i18n)
   const dailyFull = i18n.formatNumber(script.dailyInstalls)
-  const totalCompact = i18n.formatNumber(script.totalInstalls, { compact: true })
+  const totalCompact = formatInstalls(script.totalInstalls, i18n)
   const totalFull = i18n.formatNumber(script.totalInstalls)
 
   const goodCount = i18n.formatNumber(script.ratings.good)
@@ -65,7 +72,8 @@ export function ScriptCard({
   const badCount = i18n.formatNumber(script.ratings.bad)
   const ratingPct = getRatingPercent(script.ratings)
 
-  const freshness = getFreshness(script.updatedAt)
+  const lowRating = ratingPct !== null && ratingPct < LOW_RATING_PCT
+  const stale = isStale(script.updatedAt)
   const updatedRel = i18n.formatRelative(script.updatedAt)
   const updatedFull = i18n.formatDate(script.updatedAt)
   const createdFull = i18n.formatDate(script.createdAt)
@@ -136,12 +144,15 @@ export function ScriptCard({
     ? i18n.t('card.installAria', { name: script.name })
     : i18n.t('card.installUnsafe')
 
-  const narrowMetaText = i18n.t('card.narrowMeta', {
-    daily: i18n.t('card.dailyInstalls', { count: dailyCompact }),
-    total: totalCompact,
-    rating: ratingPct === null ? '—' : `${ratingPct}%`,
-    updated: updatedRel,
-  })
+  const narrowMetaText = [
+    i18n.t('card.dailyInstalls', { count: dailyCompact }),
+    totalCompact,
+    updatedRel,
+  ].join(' · ')
+  const ratingTitle =
+    ratingPct === null
+      ? i18n.t('card.noRatings')
+      : i18n.t('card.ratingsTitle', { good: goodCount, ok: okCount, bad: badCount })
 
   return (
     <li
@@ -153,12 +164,6 @@ export function ScriptCard({
       onClick={handleRowClick}
       onKeyDown={handleRowKeyDown}
     >
-      <span
-        class={`usp-dot usp-dot--${freshness}`}
-        title={i18n.t('card.updatedDate', { date: updatedFull })}
-        aria-hidden="true"
-      />
-
       <div class="usp-row-main">
         <button
           type="button"
@@ -168,6 +173,11 @@ export function ScriptCard({
         >
           <span class="usp-row-name">{script.name}</span>
           <span class="usp-row-authors">{authorNames}</span>
+          {lowRating && (
+            <span class="usp-row-flag" title={ratingTitle}>
+              {i18n.t('card.lowRating', { pct: ratingPct ?? 0 })}
+            </span>
+          )}
           <span class="usp-chev" aria-hidden="true">
             <ChevronRightIcon size={12} />
           </span>
@@ -185,6 +195,11 @@ export function ScriptCard({
           <div class="usp-row-more-inner">
             <div class="usp-row-meta">
               <span class="usp-mono">{i18n.t('card.version', { version: script.version })}</span>
+              <span title={ratingTitle}>
+                {ratingPct === null
+                  ? i18n.t('card.noRatings')
+                  : i18n.t('card.ratingsTitle', { good: goodCount, ok: okCount, bad: badCount })}
+              </span>
               {script.license && <span>{script.license}</span>}
               {script.locale && <span>{script.locale}</span>}
               {showSourceChip && sourceName && <span>{sourceName}</span>}
@@ -253,30 +268,11 @@ export function ScriptCard({
           </span>
 
           <span
-            class="usp-row-rate usp-mono"
-            title={
-              ratingPct === null
-                ? i18n.t('card.noRatings')
-                : i18n.t('card.ratingsTitle', {
-                    good: goodCount,
-                    ok: okCount,
-                    bad: badCount,
-                  })
+            class={
+              stale ? 'usp-row-num usp-row-updated usp-row-updated--stale' : 'usp-row-num usp-row-updated'
             }
+            title={i18n.t('card.updatedDate', { date: updatedFull })}
           >
-            {ratingPct === null ? (
-              <span class="usp-muted">—</span>
-            ) : (
-              <>
-                <span>{ratingPct}%</span>
-                <span class="usp-rate-bar" aria-hidden="true">
-                  <span style={{ width: `${ratingPct}%` }} />
-                </span>
-              </>
-            )}
-          </span>
-
-          <span class="usp-row-num usp-muted" title={updatedFull}>
             {updatedRel}
           </span>
         </>

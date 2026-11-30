@@ -65,6 +65,26 @@ export function getCornerPositionStyle(corner: BadgeCorner, offsetY: number): Re
   }
 }
 
+/**
+ * Install counts in one consistent style. CJK locales group by 万 (10,000), so smaller numbers keep
+ * thousands separators ("3,088") instead of Intl's ungrouped compact output ("3088"); other locales
+ * use compact notation ("3.1K").
+ */
+export function formatInstalls(n: number, i18n: Translator): string {
+  const lang = getPrimarySubtag(i18n.locale.value)
+  if (n < 1000 || ((lang === 'zh' || lang === 'ja') && n < 10_000)) return i18n.formatNumber(n)
+  return i18n.formatNumber(n, { compact: true })
+}
+
+/** Scripts whose last code update is older than a year are shown as stale. */
+export function isStale(iso: string): boolean {
+  const ms = Date.parse(iso)
+  return !Number.isFinite(ms) || Date.now() - ms > 365 * 86_400_000
+}
+
+/** Ratings worth flagging: enough votes and mostly negative or mixed. */
+export const LOW_RATING_PCT = 80
+
 export type Freshness = 'new' | 'mid' | 'old'
 
 export function getFreshness(iso: string): Freshness {

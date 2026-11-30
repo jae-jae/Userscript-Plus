@@ -94,6 +94,7 @@ const rawMessages: Partial<Messages> & PluralMessages<'many'> = {
   'card.totalInstallsTitle': '{count} installations au total',
   'card.ratingsTitle': 'Notes : {good} bien, {ok} correct, {bad} mauvais',
   'card.noRatings': 'Aucune note',
+  'card.lowRating': '{pct} % d’avis positifs',
   'card.updated': 'Mis à jour {relative}',
   'card.updatedDate': 'Mis à jour le {date}',
   'card.narrowMeta': '{daily} · {total} · {rating} · {updated}',

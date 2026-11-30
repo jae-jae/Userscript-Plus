@@ -17,18 +17,18 @@ export const SORT_OPTIONS: ReadonlyArray<{ key: SortKey; labelKey: string }> = [
 
 const MORE_SORT_OPTIONS: ReadonlyArray<{ key: SortKey; labelKey: string }> = [
   { key: 'relevance', labelKey: 'panel.sort.relevance' },
+  { key: 'rating', labelKey: 'panel.sort.rating' },
   { key: 'created', labelKey: 'panel.sort.created' },
   { key: 'name', labelKey: 'panel.sort.name' },
 ]
 
 const COLUMN_SORT_KEYS: ReadonlyArray<{
-  key: 'daily' | 'total' | 'rating' | 'updated'
+  key: 'daily' | 'total' | 'updated'
   colKey: string
   titleKey: string
 }> = [
   { key: 'daily', colKey: 'panel.col.daily', titleKey: 'panel.sort.daily' },
   { key: 'total', colKey: 'panel.col.total', titleKey: 'panel.sort.total' },
-  { key: 'rating', colKey: 'panel.col.rating', titleKey: 'panel.sort.rating' },
   { key: 'updated', colKey: 'panel.col.updated', titleKey: 'panel.sort.updated' },
 ]
 
@@ -543,7 +543,6 @@ export function Toolbar({
 
       {!isNarrow && (
         <div class="usp-cols">
-          <span />
           <span>{i18n.t('panel.col.script')}</span>
           {COLUMN_SORT_KEYS.map((col) => {
             const isSorted = settings.sort.key === col.key

@@ -85,6 +85,7 @@ const messages: Partial<Messages> = {
   'card.totalInstallsTitle': '総インストール: {count}',
   'card.ratingsTitle': '評価: 良い {good} / 普通 {ok} / 悪い {bad}',
   'card.noRatings': '評価なし',
+  'card.lowRating': '高評価 {pct}%',
   'card.updated': '更新: {relative}',
   'card.updatedDate': '更新: {date}',
   'card.narrowMeta': '{daily} · {total} · {rating} · {updated}',
