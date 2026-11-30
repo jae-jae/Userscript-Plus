@@ -139,14 +139,15 @@ export function Badge({ services, badgeRef, onOpen }: BadgeProps): JSX.Element {
       style={posStyle}
       title={tooltip}
       aria-label={tooltip}
+      data-corner={settings.badge.corner}
       data-dragging={dragOffsetY.value !== null ? 'true' : 'false'}
       onPointerDown={handlePointerDown}
       onClick={handleClick}
     >
-      <span class="usp-badge-logo">
-        <LogoIcon size={14} />
+      <span class="usp-mark">
+        <LogoIcon size={13} />
       </span>
-      <span class="usp-badge-count">{compactCount}</span>
+      <span class="usp-badge-count usp-mono">{compactCount}</span>
     </button>
   )
 }

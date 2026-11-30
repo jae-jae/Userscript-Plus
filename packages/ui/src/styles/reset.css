@@ -6,8 +6,8 @@
   all: initial;
   display: block;
   font-family: var(--usp-font);
-  font-size: var(--usp-text-base);
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 18px;
   color: var(--usp-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -52,8 +52,8 @@
 }
 
 :where(.usp-root) :focus-visible {
-  outline: 2px solid var(--usp-focus-ring);
-  outline-offset: 2px;
+  outline: 2px solid var(--usp-text-3);
+  outline-offset: 1px;
 }
 
 @media (prefers-reduced-motion: reduce) {

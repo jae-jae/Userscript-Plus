@@ -69,6 +69,7 @@ export function triggerAllIntersectionObservers(isIntersecting = true): void {
 }
 
 let darkModeMatches = false
+let reducedMotionMatches = false
 const mediaListeners = new Set<(e: MediaQueryListEvent) => void>()
 
 export function setMockSystemDark(dark: boolean): void {
@@ -82,6 +83,10 @@ export function setMockSystemDark(dark: boolean): void {
   }
 }
 
+export function setMockReducedMotion(reduced: boolean): void {
+  reducedMotionMatches = reduced
+}
+
 function installGlobals() {
   globalThis.IntersectionObserver = MockIntersectionObserver
 
@@ -90,9 +95,12 @@ function installGlobals() {
     writable: true,
     value: vi.fn((query: string): MediaQueryList => {
       const isDarkQuery = query.includes('prefers-color-scheme: dark')
+      const isReducedQuery = query.includes('prefers-reduced-motion: reduce')
       return {
         get matches() {
-          return isDarkQuery ? darkModeMatches : false
+          if (isDarkQuery) return darkModeMatches
+          if (isReducedQuery) return reducedMotionMatches
+          return false
         },
         media: query,
         onchange: null,
@@ -124,6 +132,7 @@ afterEach(() => {
   observerRecords.length = 0
   mediaListeners.clear()
   darkModeMatches = false
+  reducedMotionMatches = false
   document.body.innerHTML = ''
   document.head.innerHTML = ''
   vi.useRealTimers()

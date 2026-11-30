@@ -91,8 +91,8 @@ describe('closed shadow root and review fixes', () => {
     fireEvent.click(scope.getByRole('button', { name: /Filters/i }))
     expect(shadow.querySelector('.usp-filter-popover')).not.toBeNull()
 
-    const headerTitle = shadow.querySelector('.usp-header-title') as HTMLElement
-    headerTitle.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))
+    const headerDomain = shadow.querySelector('.usp-header-domain') as HTMLElement
+    headerDomain.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))
 
     await waitFor(() => {
       expect(shadow.querySelector('.usp-filter-popover')).toBeNull()
@@ -276,15 +276,14 @@ describe('closed shadow root and review fixes', () => {
     mounted = mountApp(shadow, services, { mode: 'page', initiallyOpen: true })
     const scope = getAppScope(shadow)
 
-    // Title & author render as plain text, not links
+    // Name & author render as plain text, not links
     expect(scope.queryByRole('link', { name: /Unsafe Script/i })).toBeNull()
     expect(scope.getByText('Unsafe Script')).not.toBeNull()
     expect(scope.queryByRole('link', { name: 'BadActor' })).toBeNull()
-    expect(scope.getByText('BadActor')).not.toBeNull()
+    expect(scope.getAllByText('BadActor').length).toBeGreaterThan(0)
 
-    // Clicking title/author plain text does not call openUrl
+    // Clicking title/author plain text opens details instead of calling openUrl
     fireEvent.click(scope.getByText('Unsafe Script'))
-    fireEvent.click(scope.getByText('BadActor'))
     expect(services.openedUrls).toHaveLength(0)
 
     // Install button is disabled with explanatory title and clicking does not call services.install
@@ -295,7 +294,8 @@ describe('closed shadow root and review fixes', () => {
     expect(services.installedScripts).toHaveLength(0)
 
     // Details support & source page render as plain text and do not call openUrl
-    fireEvent.click(scope.getByRole('button', { name: /Details/i }))
+    const rowToggle = shadow.querySelector('.usp-row-toggle') as HTMLElement
+    expect(rowToggle.getAttribute('aria-expanded')).toBe('true')
     expect(scope.queryByRole('link', { name: 'Support' })).toBeNull()
     expect(scope.queryByRole('link', { name: 'Source page' })).toBeNull()
     fireEvent.click(scope.getByText('Support'))
