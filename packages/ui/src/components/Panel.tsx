@@ -585,7 +585,6 @@ export function Panel({
           class="usp-backdrop"
           data-narrow={isNarrow.value ? 'true' : 'false'}
           aria-hidden="true"
-          onClick={closing ? undefined : onClose}
         />
         {content}
       </>

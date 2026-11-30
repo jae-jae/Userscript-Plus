@@ -332,19 +332,32 @@ describe('script list, query, cards, pagination, and states', () => {
     }
   })
 
-  it('transitions install button through idle -> busy -> done -> idle with fake timers', async () => {
+  it('renders install button icon-only at rest and transitions idle -> busy -> done -> idle with fake timers', async () => {
     vi.useFakeTimers()
     const script = makeFakeScript(0, { name: 'Timer Script' })
     const services = createFakeServices({ scripts: [script] })
     await services.catalog.init()
 
-    const { app, scope } = mountPopup(services)
+    const { host, app, scope } = mountPopup(services)
     mounted = app
 
     const btn = scope.getByRole('button', { name: /^Install Timer Script$/i }) as HTMLButtonElement
+    const labelEl = btn.querySelector('.usp-get-lab') as HTMLElement
     expect(btn.classList.contains('usp-get--busy')).toBe(false)
     expect(btn.classList.contains('usp-get--done')).toBe(false)
+    expect(labelEl).not.toBeNull()
     expect(btn.textContent).toContain('Install')
+
+    // At rest, CSS hides the label (max-width: 0; opacity: 0) so the button is icon-only
+    const styleText =
+      host.querySelector('style[data-usp-styles]')?.textContent ??
+      document.head.querySelector('style[data-usp-styles]')?.textContent ??
+      ''
+    const labStyle = getComputedStyle(labelEl)
+    if (styleText) {
+      expect(labStyle.maxWidth).toBe('0px')
+      expect(labStyle.opacity).toBe('0')
+    }
 
     fireEvent.click(btn)
     expect(services.installedScripts).toHaveLength(1)

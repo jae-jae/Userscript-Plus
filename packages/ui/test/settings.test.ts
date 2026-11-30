@@ -68,10 +68,10 @@ describe('settings view', () => {
     expect(services.settings.value.value.language).toBe('ja')
     expect(services.i18n.locale.value).toBe('ja')
 
-    fireEvent.click(scope.getByRole('button', { name: 'Silent' }))
+    fireEvent.click(scope.getByRole('button', { name: 'Show nothing (open from the menu)' }))
     expect(services.settings.value.value.notify.mode).toBe('silent')
 
-    const secondsInput = scope.getByRole('spinbutton', { name: /Toast duration/i })
+    const secondsInput = scope.getByRole('spinbutton', { name: /Countdown \(seconds\)/i })
     fireEvent.change(secondsInput, { target: { value: '12' } })
     expect(services.settings.value.value.notify.toastSeconds).toBe(12)
 

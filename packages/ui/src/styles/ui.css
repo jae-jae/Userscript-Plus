@@ -167,137 +167,18 @@
   animation: usp-spin var(--usp-t3) var(--usp-ease);
 }
 
-/* Toast (36px slim bar) */
-.usp-toast {
+/* Countdown Ring (40px chip with SVG progress track) */
+.usp-ring {
   position: fixed;
   z-index: var(--usp-z);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 36px;
-  max-width: calc(100vw - 32px);
-  padding: 0 6px 0 10px;
-  border-radius: var(--usp-radius-toast);
-  background: var(--usp-bg);
-  color: var(--usp-text);
-  box-shadow:
-    var(--usp-shadow),
-    0 0 0 1px var(--usp-line);
-  white-space: nowrap;
-  overflow: hidden;
-  animation: usp-toast-in var(--usp-t3) var(--usp-ease) both;
-}
-
-.usp-toast[data-corner="br"] {
-  transform-origin: 100% 100%;
-}
-
-.usp-toast[data-corner="bl"] {
-  transform-origin: 0% 100%;
-}
-
-.usp-toast[data-corner="tr"] {
-  transform-origin: 100% 0%;
-}
-
-.usp-toast[data-corner="tl"] {
-  transform-origin: 0% 0%;
-}
-
-.usp-toast-dot {
-  width: 7px;
-  height: 7px;
-}
-
-.usp-toast-text {
-  font-size: 13px;
-  color: var(--usp-text-2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.usp-toast-text strong {
-  font-weight: 600;
-  color: var(--usp-text);
-}
-
-.usp-toast-open {
-  border: 0;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: var(--usp-radius-control);
-  background: var(--usp-text);
-  color: var(--usp-bg);
-  font-weight: 600;
-  font-size: 12px;
+  width: 40px;
+  height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: none;
-  transition:
-    transform var(--usp-t1) var(--usp-ease),
-    opacity var(--usp-t1) var(--usp-ease);
-}
-
-.usp-toast-open:hover {
-  opacity: 0.9;
-}
-
-.usp-toast-open:active {
-  transform: scale(0.97);
-}
-
-.usp-toast-close {
+  padding: 0;
   border: 0;
-  background: none;
-  color: var(--usp-text-3);
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  display: grid;
-  place-items: center;
-  flex: none;
-  transition:
-    background-color var(--usp-t1) var(--usp-ease),
-    color var(--usp-t1) var(--usp-ease);
-}
-
-.usp-toast-close:hover {
-  background: var(--usp-bg-2);
-  color: var(--usp-text);
-}
-
-.usp-toast-timer {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 0;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--usp-bg-3);
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.usp-toast-timer-bar {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--usp-text-3);
-  transform-origin: 0 50%;
-}
-
-/* Badge (30px chip) */
-.usp-badge {
-  position: fixed;
-  z-index: var(--usp-z);
-  height: 30px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 10px 0 5px;
-  border: 0;
-  border-radius: var(--usp-radius-badge);
+  border-radius: var(--usp-radius-full);
   background: var(--usp-bg);
   color: var(--usp-text);
   box-shadow:
@@ -305,46 +186,86 @@
     0 0 0 1px var(--usp-line);
   touch-action: none;
   user-select: none;
-  animation: usp-badge-in var(--usp-t2) var(--usp-ease) both;
+  animation: usp-ring-in var(--usp-t2) var(--usp-ease) both;
   transition:
     transform var(--usp-t1) var(--usp-ease),
     box-shadow var(--usp-t1) var(--usp-ease);
 }
 
-.usp-badge[data-corner="br"] {
+.usp-ring[data-pill="true"] {
+  width: auto;
+  min-width: 40px;
+  padding: 0 11px;
+}
+
+.usp-ring[data-corner="br"] {
   transform-origin: 100% 100%;
 }
 
-.usp-badge[data-corner="bl"] {
+.usp-ring[data-corner="bl"] {
   transform-origin: 0% 100%;
 }
 
-.usp-badge[data-corner="tr"] {
+.usp-ring[data-corner="tr"] {
   transform-origin: 100% 0%;
 }
 
-.usp-badge[data-corner="tl"] {
+.usp-ring[data-corner="tl"] {
   transform-origin: 0% 0%;
 }
 
-.usp-badge:hover {
+.usp-ring:hover {
   box-shadow: var(--usp-shadow-hover);
   transform: translateY(-1px);
 }
 
-.usp-badge:active {
+.usp-ring:active {
   transform: scale(0.97);
 }
 
-.usp-badge[data-dragging="true"] {
+.usp-ring[data-dragging="true"] {
   cursor: grabbing;
   transform: scale(0.98);
   transition: none;
 }
 
-.usp-badge-count {
+.usp-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.usp-ring-track {
+  stroke: var(--usp-line);
+}
+
+.usp-ring-progress {
+  stroke: var(--usp-accent);
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+.usp-ring[data-pill="true"] .usp-ring-progress {
+  transform: none;
+}
+
+.usp-ring-count {
+  position: relative;
+  z-index: 1;
   font-weight: 600;
   line-height: 1;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.usp-ring-count[data-size="sm"] {
+  font-size: 10.5px;
+}
+
+.usp-ring-count[data-size="xs"] {
+  font-size: 9.5px;
 }
 
 /* Backdrop & Panel */
@@ -353,6 +274,7 @@
   inset: 0;
   z-index: var(--usp-z);
   background: transparent;
+  pointer-events: none;
 }
 
 .usp-backdrop[data-narrow="true"] {
@@ -1089,7 +1011,28 @@
   animation-delay: calc(var(--usp-i, 0) * 28ms + 120ms);
 }
 
-/* Install button: icon widens into "Install" on hover/focus */
+/* Wide rows: the description sits on its own line spanning the whole row, under the name and the
+   figure columns; expanded details follow on a third line with the same span. */
+.usp-panel:not([data-narrow="true"]) .usp-row-main {
+  display: contents;
+}
+
+.usp-panel:not([data-narrow="true"]) .usp-row-head {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.usp-panel:not([data-narrow="true"]) .usp-card > .usp-row-num {
+  grid-row: 1;
+}
+
+.usp-panel:not([data-narrow="true"]) .usp-row-desc {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-top: 3px;
+}
+
+/* Install button: icon-only at rest, widens into "Install" on row hover or focus */
 .usp-get {
   justify-self: end;
   height: 26px;
@@ -1100,8 +1043,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 0 9px;
+  gap: 0;
+  padding: 0 6px;
   font-size: 12px;
   overflow: hidden;
   white-space: nowrap;
@@ -1130,8 +1073,8 @@
 }
 
 .usp-get-lab {
-  max-width: 96px;
-  opacity: 1;
+  max-width: 0;
+  opacity: 0;
   overflow: hidden;
   transition:
     max-width var(--usp-t2) var(--usp-ease),
@@ -1151,8 +1094,25 @@
 
 .usp-get:focus-visible:not(:disabled),
 .usp-get--busy:not(:disabled),
-.usp-get--done:not(:disabled),
-.usp-card:hover .usp-get:not(:disabled) {
+.usp-get--done:not(:disabled) {
+  background: var(--usp-accent);
+  border-color: var(--usp-accent);
+  color: var(--usp-on-accent);
+}
+
+.usp-panel:not([data-narrow="true"]) .usp-card > .usp-get {
+  grid-row: 1;
+}
+
+.usp-panel:not([data-narrow="true"]) .usp-get:focus-visible:not(:disabled),
+.usp-panel:not([data-narrow="true"]) .usp-get--busy:not(:disabled),
+.usp-panel:not([data-narrow="true"]) .usp-get--done:not(:disabled) {
+  padding: 0 9px;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.usp-panel:not([data-narrow="true"]) .usp-card:hover .usp-get:not(:disabled) {
   background: var(--usp-accent);
   border-color: var(--usp-accent);
   color: var(--usp-on-accent);
@@ -1161,10 +1121,10 @@
   font-weight: 600;
 }
 
-.usp-get--busy:not(:disabled) .usp-get-lab,
-.usp-get--done:not(:disabled) .usp-get-lab,
-.usp-get:focus-visible:not(:disabled) .usp-get-lab,
-.usp-card:hover .usp-get:not(:disabled) .usp-get-lab {
+.usp-panel:not([data-narrow="true"]) .usp-get--busy:not(:disabled) .usp-get-lab,
+.usp-panel:not([data-narrow="true"]) .usp-get--done:not(:disabled) .usp-get-lab,
+.usp-panel:not([data-narrow="true"]) .usp-get:focus-visible:not(:disabled) .usp-get-lab,
+.usp-panel:not([data-narrow="true"]) .usp-card:hover .usp-get:not(:disabled) .usp-get-lab {
   max-width: 72px;
   opacity: 1;
 }
@@ -1175,28 +1135,6 @@
 
 .usp-get--busy .usp-get-ico {
   display: none;
-}
-
-/* Wide rows: the description sits on its own line spanning the whole row, under the name and the
-   figure columns; expanded details follow on a third line with the same span. */
-.usp-panel:not([data-narrow="true"]) .usp-row-main {
-  display: contents;
-}
-
-.usp-panel:not([data-narrow="true"]) .usp-row-head {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.usp-panel:not([data-narrow="true"]) .usp-card > .usp-row-num,
-.usp-panel:not([data-narrow="true"]) .usp-card > .usp-get {
-  grid-row: 1;
-}
-
-.usp-panel:not([data-narrow="true"]) .usp-row-desc {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  margin-top: 3px;
 }
 
 /* Narrow row layout */
@@ -1670,17 +1608,10 @@
   }
 }
 
-@keyframes usp-toast-in {
+@keyframes usp-ring-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.96);
-  }
-}
-
-@keyframes usp-badge-in {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
+    transform: scale(0.75);
   }
 }
 

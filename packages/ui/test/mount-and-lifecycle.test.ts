@@ -85,7 +85,7 @@ describe('mountApp & page/popup lifecycle', () => {
     expect(shadow.querySelector('style[data-usp-styles]')).toBeNull()
   })
 
-  it('shows toast in toast mode, collapses to badge after toastSeconds, and pauses on hover', async () => {
+  it('shows countdown ring with count and accessible name, removes it after toastSeconds, and pauses on hover/focus', async () => {
     vi.useFakeTimers()
     const { shadow } = createShadowHost()
     const services = createFakeServices({
@@ -98,68 +98,161 @@ describe('mountApp & page/popup lifecycle', () => {
     mounted = mountApp(shadow, services, { mode: 'page' })
     const scope = getAppScope(shadow)
 
-    const toast = scope.getByRole('status')
-    expect(toast.getAttribute('aria-live')).toBe('polite')
-    expect(toast.textContent).toContain('3 scripts for github.com')
-    expect(shadow.querySelector('.usp-badge')).toBeNull()
-
-    // Hover pauses timer after 3 seconds
-    vi.advanceTimersByTime(3000)
-    fireEvent.mouseEnter(toast)
-    vi.advanceTimersByTime(10000)
-    // Still visible because hovered
-    expect(shadow.querySelector('.usp-toast')).not.toBeNull()
-    expect(shadow.querySelector('.usp-badge')).toBeNull()
-
-    // Leave resumes remaining ~2s (+ 220ms collapse animation)
-    fireEvent.mouseLeave(toast)
-    await vi.advanceTimersByTimeAsync(1900)
-    expect(shadow.querySelector('.usp-toast')).not.toBeNull()
-
-    await vi.advanceTimersByTimeAsync(450)
     expect(shadow.querySelector('.usp-toast')).toBeNull()
-    expect(shadow.querySelector('.usp-badge')).not.toBeNull()
+    expect(shadow.querySelector('.usp-badge')).toBeNull()
+
+    const ring = scope.getByRole('button', { name: '3 scripts for github.com' })
+    expect(ring.classList.contains('usp-ring')).toBe(true)
+    expect(ring.getAttribute('title')).toBe('3 scripts for github.com')
+    expect(ring.textContent).toBe('3')
+    expect(ring.querySelector('.usp-ring-progress')).not.toBeNull()
+
+    // Hover pauses countdown after 3s (leave before 300ms hover-open threshold)
+    await vi.advanceTimersByTimeAsync(3000)
+    fireEvent.mouseEnter(ring)
+    await vi.advanceTimersByTimeAsync(200)
+    expect(shadow.querySelector('[role="dialog"]')).toBeNull()
+
+    // Leaving resumes countdown with ~2s remaining (does not open at 200ms)
+    fireEvent.mouseLeave(ring)
+    await vi.advanceTimersByTimeAsync(200)
+    expect(shadow.querySelector('[role="dialog"]')).toBeNull()
+    expect(shadow.querySelector('.usp-ring')).not.toBeNull()
+
+    // Focus also pauses countdown
+    fireEvent.focus(ring)
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(shadow.querySelector('.usp-ring')).not.toBeNull()
+
+    fireEvent.blur(ring)
+    await vi.advanceTimersByTimeAsync(1700)
+    expect(shadow.querySelector('.usp-ring')).not.toBeNull()
+
+    // Remaining ~100ms expires + 220ms fade+scale(.8) exit animation -> ring disappears completely
+    await vi.advanceTimersByTimeAsync(400)
+    expect(shadow.querySelector('.usp-ring')).toBeNull()
+    expect(shadow.querySelector('[role="dialog"]')).toBeNull()
   })
 
-  it('renders badge mode directly and opens panel on badge click, closes on Escape returning focus to badge', async () => {
+  it('opens panel after 300ms hover, cancels hover-open when leaving at 200ms, and stays open when pointer leaves panel', async () => {
+    vi.useFakeTimers()
     const { shadow } = createShadowHost()
     const services = createFakeServices({
       domain: 'github.com',
-      scripts: Array.from({ length: 12 }, (_, i) => makeFakeScript(i)),
-      initialSettings: { notify: { mode: 'badge', toastSeconds: 6 } },
+      scripts: [makeFakeScript(0)],
+      totalOverride: 1310,
+      initialSettings: { notify: { mode: 'toast', toastSeconds: 6 } },
     })
     await services.catalog.init()
 
     mounted = mountApp(shadow, services, { mode: 'page' })
-    expect(shadow.querySelector('.usp-toast')).toBeNull()
-
     const scope = getAppScope(shadow)
-    const badge = scope.getByRole('button', { name: /12 scripts for github\.com/i })
-    expect(badge.textContent).toContain('12')
+    const ring = scope.getByRole('button', { name: '1,310 scripts for github.com' })
+    expect(ring.textContent).toBe('1.3K')
 
-    fireEvent.click(badge)
+    // Leaving at 200ms cancels hover-open
+    fireEvent.mouseEnter(ring)
+    await vi.advanceTimersByTimeAsync(200)
+    fireEvent.mouseLeave(ring)
+    await vi.advanceTimersByTimeAsync(200)
+    expect(shadow.querySelector('[role="dialog"]')).toBeNull()
 
-    const dialog = await scope.findByRole('dialog', {
-      name: /Userscript\+ scripts for github\.com/i,
-    })
+    // Resting for 300ms opens the panel
+    fireEvent.mouseEnter(ring)
+    await vi.advanceTimersByTimeAsync(299)
+    expect(shadow.querySelector('[role="dialog"]')).toBeNull()
+
+    await vi.advanceTimersByTimeAsync(1)
+    const dialog = shadow.querySelector('[role="dialog"]') as HTMLElement
     expect(dialog).not.toBeNull()
+    expect(shadow.querySelector('.usp-ring')).toBeNull()
 
-    fireEvent.keyDown(window, { key: 'Escape' })
+    // Leaving the panel or clicking outside does NOT close the panel
+    fireEvent.mouseLeave(dialog)
+    const backdrop = shadow.querySelector('.usp-backdrop') as HTMLElement
+    fireEvent.click(backdrop)
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await vi.advanceTimersByTimeAsync(500)
+    expect(shadow.querySelector('[role="dialog"]')).not.toBeNull()
+  })
 
+  it('opens immediately on click, closes via × or Escape dismissing everything, and open() reopens afterwards', async () => {
+    const { shadow } = createShadowHost()
+    const services = createFakeServices({
+      domain: 'github.com',
+      scripts: [makeFakeScript(0)],
+      initialSettings: { notify: { mode: 'toast', toastSeconds: 6 } },
+    })
+    await services.catalog.init()
+
+    mounted = mountApp(shadow, services, { mode: 'page' })
+    const scope = getAppScope(shadow)
+    const ring = scope.getByRole('button', { name: '1 script for github.com' })
+
+    fireEvent.click(ring)
+    expect(shadow.querySelector('[role="dialog"]')).not.toBeNull()
+    expect(shadow.querySelector('.usp-ring')).toBeNull()
+
+    // Close via × button -> nothing remains on the page
+    fireEvent.click(scope.getByRole('button', { name: 'Close panel' }))
     await waitFor(() => {
       expect(shadow.querySelector('[role="dialog"]')).toBeNull()
-      const returnedBadge = shadow.querySelector('.usp-badge')
-      expect(returnedBadge).not.toBeNull()
-      expect(shadow.activeElement === returnedBadge || document.activeElement === returnedBadge).toBe(true)
+      expect(shadow.querySelector('.usp-ring')).toBeNull()
+    })
+
+    // Reopen via MountedApp.open() (menu command)
+    mounted.open()
+    await waitFor(() => {
+      expect(shadow.querySelector('[role="dialog"]')).not.toBeNull()
+    })
+
+    // Close via Escape -> dismisses again
+    fireEvent.keyDown(window, { key: 'Escape' })
+    await waitFor(() => {
+      expect(shadow.querySelector('[role="dialog"]')).toBeNull()
+      expect(shadow.querySelector('.usp-ring')).toBeNull()
     })
   })
 
-  it('supports vertical dragging on badge without opening panel and persists offsetY', async () => {
+  it('keeps static ring in badge mode, never auto-hides, and brings ring back on close with focus restored', async () => {
+    vi.useFakeTimers()
+    const { shadow } = createShadowHost()
+    const services = createFakeServices({
+      domain: 'github.com',
+      scripts: Array.from({ length: 12 }, (_, i) => makeFakeScript(i)),
+      initialSettings: { notify: { mode: 'badge', toastSeconds: 3 } },
+    })
+    await services.catalog.init()
+
+    mounted = mountApp(shadow, services, { mode: 'page' })
+    const scope = getAppScope(shadow)
+    const ring = scope.getByRole('button', { name: '12 scripts for github.com' })
+    expect(ring.textContent).toBe('12')
+
+    // Never auto-hides even far past toastSeconds
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(shadow.querySelector('.usp-ring')).not.toBeNull()
+
+    // Click opens panel
+    fireEvent.click(ring)
+    expect(shadow.querySelector('[role="dialog"]')).not.toBeNull()
+
+    // Escape closes panel and brings ring back with focus restored
+    fireEvent.keyDown(window, { key: 'Escape' })
+    await vi.advanceTimersByTimeAsync(300)
+    expect(shadow.querySelector('[role="dialog"]')).toBeNull()
+    const returnedRing = shadow.querySelector('.usp-ring')
+    expect(returnedRing).not.toBeNull()
+    expect(shadow.activeElement === returnedRing || document.activeElement === returnedRing).toBe(true)
+  })
+
+  it('supports vertical dragging on ring without opening panel (and cancels hover timer) and persists offsetY', async () => {
+    vi.useFakeTimers()
     const { shadow } = createShadowHost()
     const services = createFakeServices({
       scripts: [makeFakeScript(0)],
       initialSettings: {
-        notify: { mode: 'badge', toastSeconds: 6 },
+        notify: { mode: 'toast', toastSeconds: 6 },
         badge: { corner: 'br', offsetY: 24 },
       },
     })
@@ -167,12 +260,17 @@ describe('mountApp & page/popup lifecycle', () => {
     await services.catalog.init()
 
     mounted = mountApp(shadow, services, { mode: 'page' })
-    const badge = shadow.querySelector('.usp-badge') as HTMLButtonElement
+    const ring = shadow.querySelector('.usp-ring') as HTMLButtonElement
 
-    fireEvent.pointerDown(badge, { clientY: 500, button: 0, pointerType: 'mouse' })
+    fireEvent.mouseEnter(ring)
+    fireEvent.pointerDown(ring, { clientY: 500, button: 0, pointerType: 'mouse' })
     fireEvent.pointerMove(window, { clientY: 400 })
+    await vi.advanceTimersByTimeAsync(350)
+    // Hover-open was cancelled when drag started
+    expect(shadow.querySelector('[role="dialog"]')).toBeNull()
+
     fireEvent.pointerUp(window, { clientY: 400 })
-    fireEvent.click(badge)
+    fireEvent.click(ring)
 
     expect(shadow.querySelector('[role="dialog"]')).toBeNull()
     expect(updateSpy).toHaveBeenCalledWith({
@@ -180,7 +278,7 @@ describe('mountApp & page/popup lifecycle', () => {
     })
   })
 
-  it('supports silent mode: renders nothing initially, open() opens panel, close() reveals badge', async () => {
+  it('supports silent mode: renders nothing initially, open() opens panel, close() dismisses', async () => {
     const { shadow } = createShadowHost()
     const services = createFakeServices({
       scripts: [makeFakeScript(0)],
@@ -189,8 +287,7 @@ describe('mountApp & page/popup lifecycle', () => {
     await services.catalog.init()
 
     mounted = mountApp(shadow, services, { mode: 'page' })
-    expect(shadow.querySelector('.usp-toast')).toBeNull()
-    expect(shadow.querySelector('.usp-badge')).toBeNull()
+    expect(shadow.querySelector('.usp-ring')).toBeNull()
     expect(shadow.querySelector('[role="dialog"]')).toBeNull()
 
     mounted.open()
@@ -201,7 +298,7 @@ describe('mountApp & page/popup lifecycle', () => {
     mounted.close()
     await waitFor(() => {
       expect(shadow.querySelector('[role="dialog"]')).toBeNull()
-      expect(shadow.querySelector('.usp-badge')).not.toBeNull()
+      expect(shadow.querySelector('.usp-ring')).toBeNull()
     })
   })
 
@@ -222,12 +319,11 @@ describe('mountApp & page/popup lifecycle', () => {
     await waitFor(() => {
       expect(services.settings.value.value.disabledHosts).toContain('example.com')
       expect(shadow.querySelector('[role="dialog"]')).toBeNull()
-      expect(shadow.querySelector('.usp-badge')).toBeNull()
-      expect(shadow.querySelector('.usp-toast')).toBeNull()
+      expect(shadow.querySelector('.usp-ring')).toBeNull()
     })
   })
 
-  it('renders popup mode directly as panel without badge, toast, or close button', async () => {
+  it('renders popup mode directly as panel without ring or close button', async () => {
     const host = document.createElement('div')
     document.body.appendChild(host)
     const services = createFakeServices({
@@ -239,52 +335,13 @@ describe('mountApp & page/popup lifecycle', () => {
     mounted = mountApp(host, services, { mode: 'popup' })
     const scope = getAppScope(host)
 
-    expect(host.querySelector('.usp-toast')).toBeNull()
-    expect(host.querySelector('.usp-badge')).toBeNull()
+    expect(host.querySelector('.usp-ring')).toBeNull()
     expect(scope.getByRole('dialog')).not.toBeNull()
     expect(scope.queryByRole('button', { name: /Close panel/i })).toBeNull()
     expect(scope.getByText(/No userscripts found for empty\.example/i)).not.toBeNull()
   })
 
-  it('pauses toast on focus, supports View/Dismiss, singular pluralization, compact badge count, and toggle()', async () => {
-    vi.useFakeTimers()
-    const { shadow } = createShadowHost()
-    const services = createFakeServices({
-      domain: 'single.test',
-      scripts: [makeFakeScript(0)],
-      totalOverride: 1300,
-      initialSettings: { notify: { mode: 'toast', toastSeconds: 4 } },
-    })
-    await services.catalog.init()
-
-    mounted = mountApp(shadow, services, { mode: 'page' })
-    const scope = getAppScope(shadow)
-    const toast = scope.getByRole('status')
-    expect(toast.textContent).toContain('1,300 scripts for single.test')
-
-    const viewBtn = scope.getByRole('button', { name: 'View' })
-    fireEvent.focus(viewBtn)
-    await vi.advanceTimersByTimeAsync(8000)
-    expect(shadow.querySelector('.usp-toast')).not.toBeNull()
-
-    fireEvent.click(scope.getByRole('button', { name: 'Dismiss' }))
-    await vi.advanceTimersByTimeAsync(260)
-    expect(shadow.querySelector('.usp-toast')).toBeNull()
-
-    const badge = shadow.querySelector('.usp-badge') as HTMLButtonElement
-    expect(badge).not.toBeNull()
-    expect(badge.textContent).toContain('1.3K')
-
-    mounted.toggle()
-    await vi.advanceTimersByTimeAsync(0)
-    expect(shadow.querySelector('[role="dialog"]')).not.toBeNull()
-
-    mounted.toggle()
-    await vi.advanceTimersByTimeAsync(300)
-    expect(shadow.querySelector('[role="dialog"]')).toBeNull()
-  })
-
-  it('animates toast countdown bar and pauses/resumes WAAPI animation on hover and focus', async () => {
+  it('animates ring stroke-dashoffset and pauses/resumes WAAPI animation on hover and focus, then fades on expiry', async () => {
     vi.useFakeTimers()
     const { shadow } = createShadowHost()
     const services = createFakeServices({
@@ -296,33 +353,66 @@ describe('mountApp & page/popup lifecycle', () => {
 
     const pauseSpy = vi.fn()
     const playSpy = vi.fn()
-    const origAnimate = HTMLElement.prototype.animate
-    HTMLElement.prototype.animate = vi.fn(() => {
-      return {
-        pause: pauseSpy,
-        play: playSpy,
+    const cancelSpy = vi.fn()
+    const origSvgAnimate = SVGElement.prototype.animate
+    const origHtmlAnimate = HTMLElement.prototype.animate
+
+    const svgAnimateMock = vi.fn(() => ({
+      pause: pauseSpy,
+      play: playSpy,
+      cancel: cancelSpy,
+      onfinish: null,
+      finished: Promise.resolve(),
+    })) as unknown as typeof Element.prototype.animate
+
+    const htmlAnimateMock = vi.fn(() => {
+      const anim = {
+        pause: vi.fn(),
+        play: vi.fn(),
         cancel: vi.fn(),
-        onfinish: null,
+        onfinish: null as (() => void) | null,
         finished: Promise.resolve(),
-      } as unknown as Animation
+      }
+      setTimeout(() => anim.onfinish?.(), 220)
+      return anim as unknown as Animation
     })
+
+    SVGElement.prototype.animate = svgAnimateMock
+    HTMLElement.prototype.animate = htmlAnimateMock
 
     try {
       mounted = mountApp(shadow, services, { mode: 'page' })
-      const toast = shadow.querySelector('.usp-toast') as HTMLElement
-      expect(toast.querySelector('.usp-toast-timer-bar')).not.toBeNull()
+      const ring = shadow.querySelector('.usp-ring') as HTMLElement
+      expect(svgAnimateMock).toHaveBeenCalledWith(
+        [{ strokeDashoffset: 0 }, { strokeDashoffset: expect.any(Number) }],
+        expect.objectContaining({ duration: 5000, easing: 'linear', fill: 'forwards' }),
+      )
 
-      fireEvent.mouseEnter(toast)
+      fireEvent.mouseEnter(ring)
       expect(pauseSpy).toHaveBeenCalled()
 
-      fireEvent.mouseLeave(toast)
+      fireEvent.mouseLeave(ring)
       expect(playSpy).toHaveBeenCalled()
+
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(htmlAnimateMock).toHaveBeenCalledWith(
+        [
+          { opacity: 1, transform: 'scale(1)' },
+          { opacity: 0, transform: 'scale(0.8)' },
+        ],
+        expect.objectContaining({ duration: 220, fill: 'forwards' }),
+      )
+      // Still visible mid-fade, removed after 220ms
+      expect(shadow.querySelector('.usp-ring')).not.toBeNull()
+      await vi.advanceTimersByTimeAsync(220)
+      expect(shadow.querySelector('.usp-ring')).toBeNull()
     } finally {
-      HTMLElement.prototype.animate = origAnimate
+      SVGElement.prototype.animate = origSvgAnimate
+      HTMLElement.prototype.animate = origHtmlAnimate
     }
   })
 
-  it('renders and transitions immediately without errors under prefers-reduced-motion: reduce', async () => {
+  it('shows ring statically under prefers-reduced-motion: reduce and removes it when time is up', async () => {
     vi.useFakeTimers()
     setMockReducedMotion(true)
     const { shadow } = createShadowHost()
@@ -333,23 +423,32 @@ describe('mountApp & page/popup lifecycle', () => {
     })
     await services.catalog.init()
 
-    mounted = mountApp(shadow, services, { mode: 'page' })
-    const scope = getAppScope(shadow)
-    expect(shadow.querySelector('.usp-toast')).not.toBeNull()
+    const svgAnimateSpy = vi.fn()
+    const origSvgAnimate = SVGElement.prototype.animate
+    SVGElement.prototype.animate = svgAnimateSpy
 
-    // Dismiss collapses immediately without waiting 220ms
-    fireEvent.click(scope.getByRole('button', { name: 'Dismiss' }))
-    expect(shadow.querySelector('.usp-toast')).toBeNull()
-    expect(shadow.querySelector('.usp-badge')).not.toBeNull()
+    try {
+      mounted = mountApp(shadow, services, { mode: 'page' })
+      expect(shadow.querySelector('.usp-ring')).not.toBeNull()
+      expect(svgAnimateSpy).not.toHaveBeenCalled()
 
-    // Open & close panel synchronously under reduced motion
-    mounted.open()
-    await vi.advanceTimersByTimeAsync(0)
-    expect(shadow.querySelector('[role="dialog"]')).not.toBeNull()
-    expect(shadow.querySelector('.usp-row--enter')).toBeNull()
+      await vi.advanceTimersByTimeAsync(3900)
+      expect(shadow.querySelector('.usp-ring')).not.toBeNull()
 
-    mounted.close()
-    await vi.advanceTimersByTimeAsync(0)
-    expect(shadow.querySelector('[role="dialog"]')).toBeNull()
+      await vi.advanceTimersByTimeAsync(100)
+      expect(shadow.querySelector('.usp-ring')).toBeNull()
+
+      // Open & close panel synchronously under reduced motion
+      mounted.open()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(shadow.querySelector('[role="dialog"]')).not.toBeNull()
+      expect(shadow.querySelector('.usp-row--enter')).toBeNull()
+
+      mounted.close()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(shadow.querySelector('[role="dialog"]')).toBeNull()
+    } finally {
+      SVGElement.prototype.animate = origSvgAnimate
+    }
   })
 })

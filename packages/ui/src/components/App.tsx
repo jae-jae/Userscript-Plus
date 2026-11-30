@@ -4,18 +4,16 @@ import type { JSX } from 'preact'
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import { prefersReducedMotion } from '../utils/format'
 import { resolveTheme, type SystemThemeTracker } from '../utils/theme'
-import { Badge } from './Badge'
+import { CountdownRing } from './CountdownRing'
 import { Panel } from './Panel'
-import { Toast } from './Toast'
 
 export interface AppController {
   isOpen: Signal<boolean>
   isClosing: Signal<boolean>
-  toastVisible: Signal<boolean>
-  badgeUnlocked: Signal<boolean>
+  ringVisible: Signal<boolean>
   view: Signal<'list' | 'settings'>
   open(): void
-  close(restoreFocus?: boolean): void
+  close(): void
   toggle(): void
 }
 
@@ -28,8 +26,7 @@ export function createAppController(
 
   const isOpen = signal(mode === 'popup' ? true : initiallyOpen)
   const isClosing = signal(false)
-  const toastVisible = signal(mode === 'page' && !initiallyOpen && notifyMode === 'toast')
-  const badgeUnlocked = signal(mode === 'page' && (initiallyOpen || notifyMode !== 'silent'))
+  const ringVisible = signal(mode === 'page' && !initiallyOpen && notifyMode !== 'silent')
   const view = signal<'list' | 'settings'>('list')
 
   const canAnimate = () =>
@@ -43,8 +40,7 @@ export function createAppController(
       return
     }
     isClosing.value = false
-    toastVisible.value = false
-    badgeUnlocked.value = true
+    ringVisible.value = false
     isOpen.value = true
   }
 
@@ -56,6 +52,7 @@ export function createAppController(
     } else {
       isClosing.value = false
       isOpen.value = false
+      ringVisible.value = services.settings.value.value.notify.mode === 'badge'
     }
   }
 
@@ -71,8 +68,7 @@ export function createAppController(
   return {
     isOpen,
     isClosing,
-    toastVisible,
-    badgeUnlocked,
+    ringVisible,
     view,
     open,
     close,
@@ -92,25 +88,24 @@ export function App({ services, mode, controller, themeTracker }: AppProps): JSX
   const systemDark = themeTracker.isDark.value
   const resolved = resolveTheme(settings.theme, systemDark)
 
-  const badgeRef = useRef<HTMLButtonElement>(null)
-  const pendingFocusBadgeRef = useRef(false)
+  const ringRef = useRef<HTMLButtonElement>(null)
+  const pendingFocusRingRef = useRef(false)
 
   const isOpen = controller.isOpen.value
   const isClosing = controller.isClosing.value
-  const toastVisible = controller.toastVisible.value
-  const badgeUnlocked = controller.badgeUnlocked.value
+  const ringVisible = controller.ringVisible.value
 
   useLayoutEffect(() => {
-    if (!isOpen && pendingFocusBadgeRef.current) {
-      pendingFocusBadgeRef.current = false
-      badgeRef.current?.focus()
+    if (!isOpen && pendingFocusRingRef.current) {
+      pendingFocusRingRef.current = false
+      ringRef.current?.focus()
     }
   }, [isOpen])
 
   const handleClose = (restoreFocus = false) => {
     if (mode === 'popup') return
-    if (restoreFocus) {
-      pendingFocusBadgeRef.current = true
+    if (restoreFocus && settings.notify.mode === 'badge') {
+      pendingFocusRingRef.current = true
     }
     controller.close()
   }
@@ -118,12 +113,13 @@ export function App({ services, mode, controller, themeTracker }: AppProps): JSX
   const handleCloseComplete = () => {
     controller.isClosing.value = false
     controller.isOpen.value = false
+    controller.ringVisible.value = services.settings.value.value.notify.mode === 'badge'
   }
 
   const handleHideSite = () => {
     const hosts = settings.disabledHosts
     const nextHosts = hosts.includes(services.domain) ? hosts : [...hosts, services.domain]
-    controller.toastVisible.value = false
+    controller.ringVisible.value = false
     controller.isClosing.value = false
     controller.isOpen.value = false
     void services.settings.update({ disabledHosts: nextHosts })
@@ -157,19 +153,15 @@ export function App({ services, mode, controller, themeTracker }: AppProps): JSX
             />
           )}
 
-          {!isOpen && toastVisible && (
-            <Toast
+          {!isOpen && ringVisible && (
+            <CountdownRing
               services={services}
-              onView={() => controller.open()}
+              ringRef={ringRef}
+              onOpen={() => controller.open()}
               onDismiss={() => {
-                controller.toastVisible.value = false
-                controller.badgeUnlocked.value = true
+                controller.ringVisible.value = false
               }}
             />
-          )}
-
-          {!isOpen && !toastVisible && badgeUnlocked && (
-            <Badge services={services} badgeRef={badgeRef} onOpen={() => controller.open()} />
           )}
         </>
       )}
