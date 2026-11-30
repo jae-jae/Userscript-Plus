@@ -386,10 +386,39 @@ describe('script list, query, cards, pagination, and states', () => {
       expect(metaLine).not.toBeNull()
       expect(metaLine.textContent).toContain('65/day')
       expect(metaLine.textContent).toContain('140K')
-      expect(metaLine.textContent).toContain('99%')
+      // Ratings are no longer part of the row; a healthy rating shows nothing.
+      expect(metaLine.textContent).not.toContain('99%')
+      expect(host.querySelector('.usp-row-flag')).toBeNull()
     } finally {
       Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: origWidth })
     }
+  })
+
+  it('flags mostly-negative ratings and stale updates, and keeps rating counts in the details', async () => {
+    const twoYearsAgo = new Date(Date.now() - 730 * 86_400_000).toISOString()
+    const services = createFakeServices({
+      scripts: [
+        makeFakeScript(0, {
+          name: 'Disliked Script',
+          ratings: { good: 2, ok: 0, bad: 2 },
+          updatedAt: twoYearsAgo,
+        }),
+        makeFakeScript(1, { name: 'Liked Script', ratings: { good: 50, ok: 1, bad: 0 } }),
+      ],
+    })
+    await services.catalog.init()
+    const { host, app } = mountPopup(services)
+    mounted = app
+
+    const cards = [...host.querySelectorAll('.usp-card')] as HTMLElement[]
+    const disliked = cards.find((c) => c.textContent?.includes('Disliked Script')) as HTMLElement
+    const liked = cards.find((c) => c.textContent?.includes('Liked Script')) as HTMLElement
+    expect(disliked.querySelector('.usp-row-flag')?.textContent).toContain('50% positive')
+    expect(liked.querySelector('.usp-row-flag')).toBeNull()
+    expect(host.querySelector('.usp-cols')?.textContent).not.toContain('Rating')
+    expect(disliked.querySelector('.usp-row-updated--stale')).not.toBeNull()
+    expect(liked.querySelector('.usp-row-updated--stale')).toBeNull()
+    expect(disliked.querySelector('.usp-row-meta')?.textContent).toMatch(/2.*0.*2/)
   })
 
   it('does not highlight any column header when search is active and sort is relevance', async () => {

@@ -8,7 +8,7 @@ export interface GreasyforkFamilyConfig {
   siteBase: string
   /** JSON API, e.g. "https://api.greasyfork.org" (paginated by-site lists). */
   apiBase: string
-  /** Domain -> count map, e.g. "https://greasyfork.org/scripts/by-site.json". */
+  /** Domain -> count map, e.g. "https://api.greasyfork.org/scripts/by-site.json" (the api. host; greasyfork.org itself sits behind a Cloudflare challenge). */
   countUrl: string
   nsfw: boolean
   defaultEnabled: boolean

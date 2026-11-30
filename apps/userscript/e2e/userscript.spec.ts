@@ -91,7 +91,7 @@ async function setupPageHarness(page: Page, options: SetupOptions = {}) {
     requestedUrls.push(url)
     const parsed = new URL(url)
 
-    if (parsed.hostname === 'greasyfork.org' && parsed.pathname === '/scripts/by-site.json') {
+    if (parsed.hostname === 'api.greasyfork.org' && parsed.pathname === '/scripts/by-site.json') {
       return {
         status: 200,
         statusText: 'OK',

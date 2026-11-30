@@ -88,6 +88,7 @@ const messages: Partial<Messages> = {
   'card.totalInstallsTitle': 'Toplam {count} yükleme',
   'card.ratingsTitle': 'Puanlar: {good} iyi, {ok} orta, {bad} kötü',
   'card.noRatings': 'Puan yok',
+  'card.lowRating': '%{pct} olumlu',
   'card.updated': 'Güncellendi: {relative}',
   'card.updatedDate': 'Güncellendi: {date}',
   'card.narrowMeta': '{daily} · {total} · {rating} · {updated}',

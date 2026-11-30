@@ -12,7 +12,7 @@ export const greasyfork: ScriptSource = createGreasyforkFamilySource({
   name: 'Greasy Fork',
   siteBase: 'https://greasyfork.org',
   apiBase: 'https://api.greasyfork.org',
-  countUrl: 'https://greasyfork.org/scripts/by-site.json',
+  countUrl: 'https://api.greasyfork.org/scripts/by-site.json',
   nsfw: false,
   defaultEnabled: true,
 })

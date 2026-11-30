@@ -832,9 +832,9 @@
 .usp-cols,
 .usp-card {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) 64px 64px 72px 72px 70px;
+  grid-template-columns: minmax(0, 1fr) 64px 72px 76px 72px;
   align-items: center;
-  column-gap: 8px;
+  column-gap: 10px;
   padding: 0 12px;
 }
 
@@ -1021,7 +1021,7 @@
   margin: 2px 0 0;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   overflow: hidden;
   color: var(--usp-text-2);
   font-size: 12.5px;
@@ -1041,6 +1041,22 @@
 
 .usp-row-num {
   text-align: right;
+  white-space: nowrap;
+}
+
+/* Signals that need attention use the warning color; everything else stays neutral. */
+.usp-row-updated {
+  color: var(--usp-text-3);
+}
+
+.usp-row-updated--stale {
+  color: var(--usp-warning);
+}
+
+.usp-row-flag {
+  flex: none;
+  color: var(--usp-warning);
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -1084,8 +1100,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0;
-  padding: 0 6px;
+  gap: 4px;
+  padding: 0 9px;
   font-size: 12px;
   overflow: hidden;
   white-space: nowrap;
@@ -1114,8 +1130,8 @@
 }
 
 .usp-get-lab {
-  max-width: 0;
-  opacity: 0;
+  max-width: 96px;
+  opacity: 1;
   overflow: hidden;
   transition:
     max-width var(--usp-t2) var(--usp-ease),
@@ -1161,26 +1177,33 @@
   display: none;
 }
 
+/* Wide rows: the description sits on its own line spanning the whole row, under the name and the
+   figure columns; expanded details follow on a third line with the same span. */
+.usp-panel:not([data-narrow="true"]) .usp-row-main {
+  display: contents;
+}
+
+.usp-panel:not([data-narrow="true"]) .usp-row-head {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.usp-panel:not([data-narrow="true"]) .usp-card > .usp-row-num,
+.usp-panel:not([data-narrow="true"]) .usp-card > .usp-get {
+  grid-row: 1;
+}
+
+.usp-panel:not([data-narrow="true"]) .usp-row-desc {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-top: 3px;
+}
+
 /* Narrow row layout */
 .usp-panel[data-narrow="true"] .usp-card {
-  grid-template-columns: 10px minmax(0, 1fr) auto;
-  column-gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
   padding: 9px 14px;
-}
-
-.usp-panel[data-narrow="true"]
-  .usp-card:hover
-  .usp-get:not(:disabled):not(.usp-get--busy):not(.usp-get--done) {
-  padding: 0 7px;
-  gap: 0;
-}
-
-.usp-panel[data-narrow="true"]
-  .usp-card:hover
-  .usp-get:not(:disabled):not(.usp-get--busy):not(.usp-get--done)
-  .usp-get-lab {
-  max-width: 0;
-  opacity: 0;
 }
 
 /* Expandable details (0fr -> 1fr) */
@@ -1743,4 +1766,10 @@
     transition-delay: 0ms;
     scroll-behavior: auto;
   }
+}
+
+/* Wide rows: expanded details span the row on a third line. */
+.usp-panel:not([data-narrow="true"]) .usp-row-more {
+  grid-column: 1 / -1;
+  grid-row: 3;
 }
