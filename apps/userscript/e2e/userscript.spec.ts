@@ -41,6 +41,8 @@ function buildPageFixture(pageNumber: number): string {
 
 interface SetupOptions {
   initialStorage?: Record<string, unknown>
+  /** Delay before the site-count map responds, to observe the estimate shown before it. */
+  countDelayMs?: number
 }
 
 async function setupPageHarness(page: Page, options: SetupOptions = {}) {
@@ -92,6 +94,7 @@ async function setupPageHarness(page: Page, options: SetupOptions = {}) {
     const parsed = new URL(url)
 
     if (parsed.hostname === 'api.greasyfork.org' && parsed.pathname === '/scripts/by-site.json') {
+      if (options.countDelayMs) await new Promise((resolve) => setTimeout(resolve, options.countDelayMs))
       return {
         status: 200,
         statusText: 'OK',
@@ -232,6 +235,21 @@ async function setupPageHarness(page: Page, options: SetupOptions = {}) {
 test.describe('@usp/userscript e2e', () => {
   test.beforeAll(() => {
     fs.mkdirSync(RESULTS_DIR, { recursive: true })
+  })
+
+  test('shows the ring with an estimate before the exact total arrives', async ({ page }) => {
+    const { pageErrors, requestedUrls } = await setupPageHarness(page, { countDelayMs: 2_500 })
+    await page.goto('https://github.com/', { waitUntil: 'domcontentloaded' })
+    const ring = page.locator('.usp-ring')
+    // Page 1 (100 scripts) is enough to show the ring; the count request runs in parallel.
+    await expect(ring).toBeVisible({ timeout: 2_000 })
+    await expect(ring).toContainText('100+')
+    await expect(ring).toHaveAttribute('aria-label', /100\+/)
+    expect(requestedUrls.some((u) => u.endsWith('/scripts/by-site.json'))).toBe(true)
+    // When the site-count map arrives, the ring shows the exact total.
+    await expect(ring).toContainText('1.3K', { timeout: 5_000 })
+    await expect(ring).not.toContainText('+')
+    expect(pageErrors).toEqual([])
   })
 
   test('removes the countdown ring when the countdown ends', async ({ page }) => {

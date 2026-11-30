@@ -70,27 +70,46 @@ async function record(key) {
   const scene = SCENES[key]
   const framesDir = fs.mkdtempSync(path.join(os.tmpdir(), `usp-frames-${key}-`))
   const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, locale: scene.locale })
+  const ctx = await browser.newContext({
+    viewport: { width: W, height: H },
+    deviceScaleFactor: 1,
+    locale: scene.locale,
+  })
   const page = await ctx.newPage()
-  await page.route('https://github.com/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: hostHtml }))
+  await page.route('https://github.com/**', (r) =>
+    r.fulfill({ status: 200, contentType: 'text/html', body: hostHtml }),
+  )
   await page.exposeBinding('__uspFixture', (_s, url) => {
     const u = new URL(url)
     if (u.pathname.endsWith('/scripts/by-site.json')) return { status: 200, text: bySite }
-    if (u.pathname.includes('/scripts/by-site/') && (u.searchParams.get('page') ?? '1') === '1') return { status: 200, text: page1 }
+    if (u.pathname.includes('/scripts/by-site/') && (u.searchParams.get('page') ?? '1') === '1')
+      return { status: 200, text: page1 }
     return { status: 200, text: '[]' }
   })
   await page.addInitScript(() => {
     const store = {}
     Object.assign(window, {
       GM_getValue: (k, d) => (k in store ? store[k] : d),
-      GM_setValue: (k, v) => { store[k] = v },
-      GM_deleteValue: (k) => { delete store[k] },
+      GM_setValue: (k, v) => {
+        store[k] = v
+      },
+      GM_deleteValue: (k) => {
+        delete store[k]
+      },
       GM_openInTab: () => {},
       GM_registerMenuCommand: () => 1,
       GM_unregisterMenuCommand: () => {},
       GM_xmlhttpRequest: (d) => {
         // A short, steady latency keeps the motion readable and identical between recordings.
-        setTimeout(() => window.__uspFixture(d.url).then((r) => d.onload?.({ status: r.status, responseText: r.text, response: r.text, finalUrl: d.url })), 350)
+        setTimeout(
+          () =>
+            window
+              .__uspFixture(d.url)
+              .then((r) =>
+                d.onload?.({ status: r.status, responseText: r.text, response: r.text, finalUrl: d.url }),
+              ),
+          350,
+        )
         return { abort() {} }
       },
     })
@@ -125,7 +144,11 @@ async function record(key) {
     const b = await locator.boundingBox()
     return [b.x + b.width / 2, b.y + b.height / 2]
   }
-  const click = async () => { await page.mouse.down(); await page.waitForTimeout(70); await page.mouse.up() }
+  const click = async () => {
+    await page.mouse.down()
+    await page.waitForTimeout(70)
+    await page.mouse.up()
+  }
 
   await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 1, maxWidth: W, maxHeight: H })
   await page.goto('https://github.com/', { waitUntil: 'domcontentloaded' })
@@ -150,7 +173,9 @@ async function record(key) {
   await click()
   await page.waitForTimeout(1200)
   // 5. Search narrows the list.
-  const search = page.locator('.usp-search-input, .usp-header input[type="search"], .usp-header input').first()
+  const search = page
+    .locator('.usp-search-input, .usp-header input[type="search"], .usp-header input')
+    .first()
   await move(...(await center(search)), 650)
   await click()
   await page.keyboard.type(scene.search, { delay: 110 })
@@ -164,7 +189,10 @@ async function record(key) {
     let len = 0
     els.slice(0, 6).forEach((el, i) => {
       const n = el.querySelector('.usp-row-desc')?.textContent?.length ?? 0
-      if (n > len) { len = n; best = i }
+      if (n > len) {
+        len = n
+        best = i
+      }
     })
     return best
   })
@@ -197,17 +225,40 @@ async function record(key) {
   const mp4 = path.join(outDir, `userscript-plus-${key}.mp4`)
   const ff = (args) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' })
   ff([
-    '-f', 'concat', '-safe', '0', '-i', listFile,
-    '-vf', 'fps=15,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=200:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle',
-    '-loop', '0', gif,
+    '-f',
+    'concat',
+    '-safe',
+    '0',
+    '-i',
+    listFile,
+    '-vf',
+    'fps=15,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=200:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle',
+    '-loop',
+    '0',
+    gif,
   ])
   ff([
-    '-f', 'concat', '-safe', '0', '-i', listFile,
-    '-vf', 'fps=30,scale=1280:-2:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-crf', '20', '-movflags', '+faststart', mp4,
+    '-f',
+    'concat',
+    '-safe',
+    '0',
+    '-i',
+    listFile,
+    '-vf',
+    'fps=30,scale=1280:-2:flags=lanczos,format=yuv420p',
+    '-c:v',
+    'libx264',
+    '-crf',
+    '20',
+    '-movflags',
+    '+faststart',
+    mp4,
   ])
   fs.rmSync(framesDir, { recursive: true, force: true })
   const kb = (f) => `${Math.round(fs.statSync(f).size / 1024)} KB`
-  console.log(`${key}: ${frames.length} frames, ${(frames.at(-1).t - frames[0].t).toFixed(1)} s → ${gif} (${kb(gif)}), ${mp4} (${kb(mp4)})`)
+  console.log(
+    `${key}: ${frames.length} frames, ${(frames.at(-1).t - frames[0].t).toFixed(1)} s → ${gif} (${kb(gif)}), ${mp4} (${kb(mp4)})`,
+  )
 }
 
 const keys = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SCENES)
