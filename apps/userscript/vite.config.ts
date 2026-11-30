@@ -7,16 +7,11 @@ import { defineConfig } from 'vite'
 import monkey from 'vite-plugin-monkey'
 import pkg from './package.json' with { type: 'json' }
 
-const LOGO_SVG = [
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">',
-  '<rect width="24" height="24" rx="5" fill="#2563eb"/>',
-  '<g stroke="#ffffff" stroke-width="2" stroke-linejoin="round">',
-  '<path d="M5 4.5C5 3.67 5.67 3 6.5 3H14l5 5v11.5c0 .83-.67 1.5-1.5 1.5h-11C5.67 21 5 20.33 5 19.5v-15Z"/>',
-  '<path d="M14 3v5h5"/>',
-  '<path d="M12 10.5v6M9 13.5h6" stroke-width="2.2" stroke-linecap="round"/>',
-  '</g>',
-  '</svg>',
-].join('')
+const LOGO_SVG = fs
+  .readFileSync(new URL('../../assets/logo/icon.svg', import.meta.url), 'utf8')
+  .replace(/\s*<title>.*?<\/title>/, '')
+  .replace(/>\s+</g, '><')
+  .trim()
 
 const ICON_DATA_URI = `data:image/svg+xml;base64,${Buffer.from(LOGO_SVG).toString('base64')}`
 

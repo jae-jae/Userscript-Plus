@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo/icon.svg" width="88" height="88" alt="Userscript+ logo"></p>
+
 # Userscript+
 
 在浏览任意网站时自动发现并安装适用脚本——从 Greasy Fork 及可选脚本源获取当前站点的用户脚本，通过轻量页面面板或浏览器扩展弹窗一键浏览与安装。

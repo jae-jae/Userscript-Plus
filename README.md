@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo/icon.svg" width="88" height="88" alt="Userscript+ logo"></p>
+
 # Userscript+
 
 Find and install userscripts for the website you are visiting — from Greasy Fork and optional community sources, right inside a lightweight page panel or browser extension popup.

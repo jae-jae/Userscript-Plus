@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <title>Userscript+</title>
+  <rect width="24" height="24" rx="5.4" fill="#16181d"/>
+  <g transform="translate(4.08 4.08) scale(0.66)">
+    <rect x="2.75" y="2.75" width="8" height="8" rx="2.3" fill="#f4f5f7"/>
+    <rect x="13.25" y="2.75" width="8" height="8" rx="2.3" fill="#f4f5f7"/>
+    <rect x="2.75" y="13.25" width="8" height="8" rx="2.3" fill="#f4f5f7"/>
+    <rect x="13.25" y="13.25" width="8" height="8" rx="2.3" fill="#2fbf62"/>
+  </g>
+</svg>

@@ -29,25 +29,28 @@ function Svg({
   )
 }
 
+/** Userscript+ mark: four rounded tiles, one in the accent color (see assets/logo). */
 export function LogoIcon({ size = 16, class: className }: IconProps): JSX.Element {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
       aria-hidden="true"
       focusable="false"
       class={className}
     >
-      <path
-        d="M5 4.5C5 3.67 5.67 3 6.5 3H14l5 5v11.5c0 .83-.67 1.5-1.5 1.5h-11C5.67 21 5 20.33 5 19.5v-15Z"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linejoin="round"
+      <rect x="2.75" y="2.75" width="8" height="8" rx="2.3" fill="currentColor" />
+      <rect x="13.25" y="2.75" width="8" height="8" rx="2.3" fill="currentColor" />
+      <rect x="2.75" y="13.25" width="8" height="8" rx="2.3" fill="currentColor" />
+      <rect
+        x="13.25"
+        y="13.25"
+        width="8"
+        height="8"
+        rx="2.3"
+        fill="var(--usp-mark-accent, var(--usp-accent))"
       />
-      <path d="M14 3v5h5" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
-      <path d="M12 10.5v6M9 13.5h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
     </svg>
   )
 }

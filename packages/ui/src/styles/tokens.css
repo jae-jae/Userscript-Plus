@@ -13,6 +13,8 @@
   /* Scrollbars follow the theme; native form controls too. */
   color-scheme: light;
   --usp-scroll-thumb: rgba(22, 24, 29, 0.2);
+  /* The header mark sits on an inverted tile, so its green is the opposite theme's green. */
+  --usp-mark-accent: #2fbf62;
   --usp-scroll-thumb-hover: rgba(22, 24, 29, 0.36);
 
   /* Radii */
@@ -48,6 +50,7 @@
 .usp-root[data-resolved-theme="dark"] {
   color-scheme: dark;
   --usp-scroll-thumb: rgba(232, 234, 238, 0.2);
+  --usp-mark-accent: #15803d;
   --usp-scroll-thumb-hover: rgba(232, 234, 238, 0.36);
   --usp-bg: #17191d;
   --usp-bg-2: #1e2126;
@@ -76,6 +79,7 @@
   .usp-root[data-theme="system"]:not([data-resolved-theme="light"]) {
     color-scheme: dark;
     --usp-scroll-thumb: rgba(232, 234, 238, 0.2);
+    --usp-mark-accent: #15803d;
     --usp-scroll-thumb-hover: rgba(232, 234, 238, 0.36);
     --usp-bg: #17191d;
     --usp-bg-2: #1e2126;
