@@ -4,6 +4,8 @@ import type { Messages } from './en'
 const messages: Partial<Messages> = {
   'app.name': 'Userscript+',
   'app.tagline': 'Bulunduğunuz site için kullanıcı betikleri',
+  'menu.open': "Userscript+'ı aç",
+  'menu.showOnSite': "Userscript+'ı bu sitede yeniden göster",
 
   'toast.scriptsForSite_one': '{domain} için {formattedCount} betik',
   'toast.scriptsForSite_other': '{domain} için {formattedCount} betik',
@@ -116,7 +118,7 @@ const messages: Partial<Messages> = {
   'settings.notify.badge': 'Halkayı görünür tut',
   'settings.notify.silent': 'Hiçbir şey gösterme (menüden aç)',
   'settings.notify.toastSeconds': 'Geri sayım (saniye)',
-  'settings.badge.corner': 'Rozet köşesi',
+  'settings.badge.corner': 'Halka köşesi',
   'settings.badge.corner.tl': 'Sol üst',
   'settings.badge.corner.tr': 'Sağ üst',
   'settings.badge.corner.bl': 'Sol alt',

@@ -4,6 +4,8 @@ import type { Messages } from './en'
 const messages: Partial<Messages> = {
   'app.name': 'Userscript+',
   'app.tagline': '現在のサイト向けユーザースクリプト',
+  'menu.open': 'Userscript+ を開く',
+  'menu.showOnSite': 'このサイトで Userscript+ を再表示',
 
   'toast.scriptsForSite_other': '{domain} 向けのスクリプトが {formattedCount} 件あります',
   'count.atLeast': '{count}+',
@@ -114,7 +116,7 @@ const messages: Partial<Messages> = {
   'settings.notify.badge': 'リングを常時表示',
   'settings.notify.silent': '表示しない（メニューから開く）',
   'settings.notify.toastSeconds': 'カウントダウン（秒）',
-  'settings.badge.corner': 'バッジの位置',
+  'settings.badge.corner': 'リングの位置',
   'settings.badge.corner.tl': '左上',
   'settings.badge.corner.tr': '右上',
   'settings.badge.corner.bl': '左下',

@@ -4,6 +4,8 @@ import type { Messages } from './en'
 const messages: Partial<Messages> = {
   'app.name': 'Userscript+',
   'app.tagline': '适用于当前网站的用户脚本',
+  'menu.open': '打开 Userscript+',
+  'menu.showOnSite': '在此网站重新显示 Userscript+',
 
   'toast.scriptsForSite_other': '{domain} 有 {formattedCount} 个可用脚本',
   'count.atLeast': '{count}+',
@@ -114,7 +116,7 @@ const messages: Partial<Messages> = {
   'settings.notify.badge': '圆环常驻',
   'settings.notify.silent': '不显示（从菜单打开）',
   'settings.notify.toastSeconds': '倒计时（秒）',
-  'settings.badge.corner': '角标位置',
+  'settings.badge.corner': '圆环位置',
   'settings.badge.corner.tl': '左上角',
   'settings.badge.corner.tr': '右上角',
   'settings.badge.corner.bl': '左下角',

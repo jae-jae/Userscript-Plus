@@ -1,120 +1,98 @@
 <p align="center"><img src="assets/logo/icon.svg" width="88" height="88" alt="Userscript+ logo"></p>
 
-# Userscript+
+<h1 align="center">Userscript+</h1>
 
-在浏览任意网站时自动发现并安装适用脚本——从 Greasy Fork 及可选脚本源获取当前站点的用户脚本，通过轻量页面面板或浏览器扩展弹窗一键浏览与安装。
+<p align="center">看看你正在浏览的网站有哪些用户脚本，一键安装。</p>
 
-[English](README.md) · **简体中文** · [Русский](README-RU.md)
+<p align="center"><a href="README.md">English</a> · <b>简体中文</b> · <a href="README-RU.md">Русский</a></p>
 
-Userscript+ Next 是基于 TypeScript、Preact 和 Signals 对 Userscript+ 的全面重写，同时提供通用用户脚本和 Manifest V3 浏览器扩展两种形态。
+<p align="center"><img src="docs/media/userscript-plus-zh-CN.gif" width="960" alt="Userscript+ 在 github.com 上：倒计时圆环显示 1,309 个脚本，悬停打开列表，排序、搜索、展开详情并安装脚本"></p>
 
-## 核心功能
+## 为什么用 Userscript+
 
-- **按站点发现脚本**：自动查询已启用的脚本源，提供准确的脚本总数与完整分页加载。
-- **轻量通知与角标**：弹出简短提示条后自动收起为常驻角标，随时点击重新打开，支持按站点隐藏。
-- **搜索、排序与筛选**：支持即时搜索、7 种排序方式（相关度、每日安装、总安装、评分、最近更新、最新发布、名称），以及脚本语言、最低安装量和更新时间筛选。
-- **深色模式**：支持跟随系统、浅色和深色三种主题。
-- **移动端适配**：在手机等窄屏设备上自动切换为响应式底部抽屉面板。
-- **兼容严格 CSP 站点**：界面渲染在独立的 Shadow DOM 中，不使用 iframe 或 `eval`。
-- **8 种界面语言**：English、简体中文、繁體中文、日本語、Русский、Français、Türkçe、Italiano。
-- **可扩展脚本源**：内置 Greasy Fork，可选启用 Sleazy Fork（含 18+ 确认提示）。
+很多网站都有能让它更好用的用户脚本，只是你通常不知道它们存在。Userscript+ 会在
+[Greasy Fork](https://greasyfork.org) 上查找你正在浏览的网站有哪些脚本，并安静地告诉你数量；想看的时候，
+鼠标移过去就能打开列表。
+
+- **默认不打扰。** 右下角出现一个小圆环，显示脚本数量并倒计时几秒，然后自动消失。鼠标停在上面就会打开列表；
+  关掉列表后，直到刷新网页都不会再出现。
+- **方便比较。** 每个脚本一行：名称、作者、一行描述、日安装、总安装、最近更新，横向对齐一目了然。
+  点开一行可以看到完整描述、版本、许可证、评分和相关链接。
+- **突出关键信号。** 好评率偏低、超过一年没有更新的脚本会被标出来，被冷落或已经没人维护的脚本一眼可见。
+- **快速找到合适的。** 点列头即可排序，支持按名称、描述、作者搜索，还可以按脚本语言、最低安装量、
+  更新时间筛选。
+- **数量准确，列表完整。** 显示的数量和列表一致，并且会翻页加载该网站的全部脚本，而不只是第一页。
+- **快。** 网页一开始加载就并行发出请求；第一批结果一到，圆环就会出现（准确总数稍后补上），结果会被缓存。
+- **适配任何网页。** 运行在独立的 Shadow DOM 中，在内容安全策略（CSP）严格的网站上也能工作；
+  在 Userscript+ 里打字不会触发网站自己的快捷键；跟随浅色 / 深色主题；在手机上会变成底部抽屉。
+- **8 种界面语言。** English、简体中文、繁體中文、日本語、Русский、Français、Türkçe、Italiano。
 
 ## 安装
 
-### 用户脚本（Userscript）
+### 用户脚本
 
-1. 先安装用户脚本管理器，如 [Tampermonkey](https://www.tampermonkey.net/)、[Violentmonkey](https://violentmonkey.github.io/) 或 [ScriptCat](https://docs.scriptcat.org/)。
-2. 点击直接安装最新版：
-   **[安装 userscript-plus.user.js](https://github.com/jae-jae/Userscript-Plus/releases/latest/download/userscript-plus.user.js)**
+1. 先安装用户脚本管理器：[Tampermonkey](https://www.tampermonkey.net/)、
+   [Violentmonkey](https://violentmonkey.github.io/) 或 [ScriptCat（脚本猫）](https://docs.scriptcat.org/)。
+2. 安装 **[userscript-plus.user.js](https://github.com/jae-jae/Userscript-Plus/releases/latest/download/userscript-plus.user.js)**，
+   之后管理器会自动更新。
 
-### 浏览器扩展（Extension）
+### 浏览器扩展
 
-1. 前往 [GitHub Releases 最新版本](https://github.com/jae-jae/Userscript-Plus/releases/latest) 下载对应 **Chrome**、**Edge** 或 **Firefox** 的压缩包并解压。
-2. 在开发者模式下加载扩展：
-   - **Chrome / Edge**：打开 `chrome://extensions`（或 `edge://extensions`），开启**开发者模式**，点击**加载已解压的扩展程序**并选择解压目录。
-   - **Firefox**：打开 `about:debugging#/runtime/this-firefox`，点击**临时载入附加组件…**，选择解压目录中的 `manifest.json`。
-3. Chrome Web Store、Edge Add-ons 与 Firefox Add-ons 官方商店上架敬请期待（coming soon）。
+从 [最新发布](https://github.com/jae-jae/Userscript-Plus/releases/latest) 下载 Chrome、Edge 或 Firefox
+的安装包，解压后加载：
 
-### 用户脚本 vs 浏览器扩展
+- **Chrome / Edge**：打开 `chrome://extensions`（或 `edge://extensions`），开启**开发者模式**，
+  点击**加载已解压的扩展程序**，选择解压后的文件夹。
+- **Firefox**：打开 `about:debugging#/runtime/this-firefox`，点击**临时载入附加组件…**，
+  选择解压文件夹中的 `manifest.json`。
 
-| 特性                   | 用户脚本                       | 浏览器扩展                         |
-| ---------------------- | ------------------------------ | ---------------------------------- |
-| 安装方式               | 仅需脚本管理器，无需单独装扩展 | 独立扩展包（MV3）                  |
-| 工具栏图标计数与弹窗   | —                              | 在工具栏图标显示脚本数量并提供弹窗 |
-| 页面提示条、角标与面板 | 支持                           | 支持                               |
-| 绕过严格 CSP           | 通过 `GM_xmlhttpRequest`       | 通过扩展 Service Worker            |
+扩展版还会在工具栏图标上显示脚本数量，并可以从工具栏打开列表。
 
-## 使用说明
+## 使用
 
-- **角标**：显示当前站点可用脚本数量，随时点击即可重新打开面板。
-- **面板与脚本卡片**：浏览脚本列表、展开简介或**详情**（创建时间、代码大小、支持链接与源页面）、按语言/安装量/更新时间筛选，点击**安装**即可交由脚本管理器安装。
-- **按站点隐藏**：在面板底部点击**在此网站隐藏**可关闭当前域名的自动提示；需要恢复时可在面板底部或**设置 → 已隐藏的网站**中重新显示。
-- **快捷键**：
-  - `/` — 聚焦搜索框
-  - `Esc` — 关闭筛选浮层或关闭面板
-- **管理器菜单命令**：在脚本管理器菜单中点击 **Open Userscript+**，即使在已隐藏或静默模式下也能随时呼出面板。
-- **设置**（面板右上角齿轮图标）：
-  - **主题**：跟随系统、浅色或深色
-  - **语言**：自动（跟随浏览器）或任选 8 种内置语言
-  - **通知方式**：提示条、仅角标或静默，并可配置提示条显示时长（3–30 秒）
-  - **角标位置**：左上角、右上角、左下角或右下角
-  - **脚本源**：开关各脚本源（启用 NSFW 脚本源前需确认 18+ 提示）
-  - **已隐藏的网站**：管理并恢复此前隐藏的站点
-  - **重置**：将所有设置恢复为默认值
+- **圆环**：当前网站有可用脚本时，会出现在右下角。鼠标停在上面（或点击）即可打开列表。
+  第一页加载好、总数还没算出来时，会先显示 `100+` 这样的估计值。
+- **关闭**：点 × 或按 `Esc`，之后直到刷新网页都不会再打扰你。想再次打开，可以用脚本管理器菜单里的
+  **「打开 Userscript+」**。
+- **安装**：鼠标移到某一行，点击绿色的**「安装」**按钮，剩下的交给脚本管理器。
+- **快捷键**：`/` 聚焦搜索框，`Esc` 关闭。
+- **在此网站隐藏**（列表底部）：在当前网站关闭 Userscript+；可以通过菜单命令或
+  **设置 → 已隐藏的网站** 恢复。
+- **设置**（齿轮图标）：主题、语言、打开网页时的行为（圆环倒计时后隐藏 / 圆环常驻 / 不显示，从菜单打开）、
+  倒计时长度、圆环位置、脚本来源、已隐藏的网站。
 
-## 隐私说明
+## 隐私
 
-- **无追踪、无统计**：不包含任何埋点或遥测代码。
-- **仅请求已启用的脚本源**：网络请求仅发送至你所启用脚本源的公开 API。
-- **数据仅存本地**：个人设置、隐藏站点与脚本缓存均保存在本地浏览器存储中。
+Userscript+ 没有任何统计或跟踪。唯一的网络请求发往你启用的脚本来源的公开接口（默认是 Greasy Fork）。
+设置和缓存只保存在你的浏览器里。
 
-## 本地开发
+## 开发
 
-需要 **Node.js ≥ 22** 与 **pnpm**。
+需要 Node.js 22+ 和 pnpm。
 
 ```bash
-# 安装工作区依赖
 pnpm install
-
-# 启动带模拟数据的 UI 调试页面
-pnpm --filter @usp/ui dev
-
-# 构建用户脚本
-pnpm --filter @usp/userscript build
-
-# 开发、构建或打包浏览器扩展
-pnpm --filter @usp/extension dev
-pnpm --filter @usp/extension dev:firefox
-pnpm --filter @usp/extension build
+pnpm --filter @usp/ui dev            # 带示例数据的界面调试页
+pnpm --filter @usp/userscript build  # → apps/userscript/dist/userscript-plus.user.js
+pnpm --filter @usp/extension build   # → apps/extension/.output/{chrome,edge,firefox}-mv3
 pnpm --filter @usp/extension zip
-
-# 代码检查与测试
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm e2e
+pnpm lint && pnpm typecheck && pnpm test && pnpm e2e
 ```
 
-### 仓库结构
+| 目录               | 内容                                                                             |
+| ------------------ | -------------------------------------------------------------------------------- |
+| `packages/core`    | 共享类型、设置、按网站加载的脚本目录、搜索 / 筛选 / 排序、多语言                 |
+| `packages/sources` | 脚本来源（Greasy Fork、Sleazy Fork）——[如何新增来源](packages/sources/README.md) |
+| `packages/ui`      | 界面（Preact + Signals，Shadow DOM）                                             |
+| `apps/userscript`  | 用户脚本构建（vite-plugin-monkey）                                               |
+| `apps/extension`   | Chrome、Edge、Firefox 浏览器扩展（WXT，Manifest V3）                             |
+| `assets/logo`      | Logo——[使用说明](assets/logo/README.md)                                          |
 
-- `packages/core` — 域名解析、脚本目录状态、搜索筛选排序、国际化、设置与存储契约。
-- `packages/sources` — 内置脚本源插件（`Greasy Fork`、`Sleazy Fork`）。
-- `packages/ui` — Preact + Signals 界面组件、Shadow DOM 样式及独立开发预览。
-- `apps/userscript` — 用户脚本入口与构建配置（`vite-plugin-monkey`）。
-- `apps/extension` — 面向 Chrome、Edge 和 Firefox 的 MV3 浏览器扩展（`wxt`）。
+- **翻译** 位于 [`packages/core/src/i18n/locales/`](packages/core/src/i18n/locales/)，以 `en.ts` 为准；
+  `pnpm exec vitest run --project core` 会检查是否有遗漏的词条。
+- **README 动图**：`pnpm --filter @usp/userscript exec vite build --mode e2e && node apps/userscript/scripts/readme-media.mjs`
+  会用固定的录制数据重新生成 `docs/media/`，始终与当前界面一致。
 
-## 添加脚本源
-
-脚本源是实现 `ScriptSource` 接口的编译期插件。完整接口规范与接入步骤请查看 [`packages/sources/README.md`](packages/sources/README.md)。
-
-## Version 2
-
-旧版 Vue 2 实现保留在 [`v2`](https://github.com/jae-jae/Userscript-Plus/tree/v2) 分支。
-
-## 贡献翻译
-
-各语言包位于 [`packages/core/src/i18n/locales/`](packages/core/src/i18n/locales/)，以 [`en.ts`](packages/core/src/i18n/locales/en.ts) 为基准。修改后可运行 `pnpm exec vitest run --project core` 校验缺漏键、复数形式和占位符。
-
-## 开源协议
+## 许可证
 
 [MIT](LICENSE)

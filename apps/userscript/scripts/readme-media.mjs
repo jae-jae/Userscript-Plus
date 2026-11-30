@@ -25,15 +25,20 @@ const userscript = fs.readFileSync(path.resolve(here, '../dist/e2e/userscript-pl
 const require = createRequire(path.join(root, 'packages/core/package.json'))
 const tldts = fs.readFileSync(require.resolve('tldts').replace(/dist\/.*$/, 'dist/index.umd.min.js'), 'utf8')
 const fixtures = path.join(root, 'packages/sources/test/fixtures')
-const page1 = fs.readFileSync(path.join(fixtures, 'greasyfork-github-page1.json'), 'utf8')
+const readPage1 = (file) => fs.readFileSync(file, 'utf8')
 const bySite = fs.readFileSync(path.join(fixtures, 'by-site-subset.json'), 'utf8')
 
 const W = 1280
 const H = 800
 
 const SCENES = {
-  en: { locale: 'en-US', search: 'download' },
-  'zh-CN': { locale: 'zh-CN', search: '下载' },
+  // Recorded Greasy Fork responses for github.com (the zh-CN list localizes script names).
+  en: { locale: 'en-US', search: 'download', page1: path.join(fixtures, 'greasyfork-github-page1.json') },
+  'zh-CN': {
+    locale: 'zh-CN',
+    search: '下载',
+    page1: path.join(here, 'readme-media-data/github-page1.zh-CN.json'),
+  },
 }
 
 /** A quiet stand-in website: browser chrome with the address, and a neutral page skeleton. */
@@ -68,6 +73,7 @@ const hostHtml = `<!doctype html><html><head><meta charset="utf-8"><title>github
 
 async function record(key) {
   const scene = SCENES[key]
+  const page1 = readPage1(scene.page1)
   const framesDir = fs.mkdtempSync(path.join(os.tmpdir(), `usp-frames-${key}-`))
   const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })
   const ctx = await browser.newContext({
@@ -181,8 +187,7 @@ async function record(key) {
   await page.keyboard.type(scene.search, { delay: 110 })
   await page.waitForTimeout(1300)
   // 6. Clear the search, open the details of a script with a long description.
-  await page.keyboard.press('Control+A')
-  await page.keyboard.press('Backspace')
+  for (let i = 0; i < scene.search.length; i++) await page.keyboard.press('Backspace', { delay: 60 })
   await page.waitForTimeout(700)
   const longIdx = await cards.evaluateAll((els) => {
     let best = 0

@@ -7,6 +7,8 @@ type PluralMessages<C extends string> = Record<`${ExtractPluralBase<MessageKey>}
 const rawMessages: Partial<Messages> & PluralMessages<'few' | 'many'> = {
   'app.name': 'Userscript+',
   'app.tagline': 'Пользовательские скрипты для текущего сайта',
+  'menu.open': 'Открыть Userscript+',
+  'menu.showOnSite': 'Снова показывать Userscript+ на этом сайте',
 
   'toast.scriptsForSite_one': '{formattedCount} скрипт для {domain}',
   'toast.scriptsForSite_few': '{formattedCount} скрипта для {domain}',
@@ -123,7 +125,7 @@ const rawMessages: Partial<Messages> & PluralMessages<'few' | 'many'> = {
   'settings.notify.badge': 'Всегда показывать кольцо',
   'settings.notify.silent': 'Не показывать (открывать из меню)',
   'settings.notify.toastSeconds': 'Таймер (сек.)',
-  'settings.badge.corner': 'Угол значка',
+  'settings.badge.corner': 'Угол кольца',
   'settings.badge.corner.tl': 'Слева сверху',
   'settings.badge.corner.tr': 'Справа сверху',
   'settings.badge.corner.bl': 'Слева снизу',

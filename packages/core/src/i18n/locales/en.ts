@@ -6,6 +6,8 @@
 export const en = {
   'app.name': 'Userscript+',
   'app.tagline': 'Userscripts for the site you are on',
+  'menu.open': 'Open Userscript+',
+  'menu.showOnSite': 'Show Userscript+ on this site again',
 
   'toast.scriptsForSite_one': '{formattedCount} script for {domain}',
   'toast.scriptsForSite_other': '{formattedCount} scripts for {domain}',
@@ -118,7 +120,7 @@ export const en = {
   'settings.notify.badge': 'Keep the ring visible',
   'settings.notify.silent': 'Show nothing (open from the menu)',
   'settings.notify.toastSeconds': 'Countdown (seconds)',
-  'settings.badge.corner': 'Badge corner',
+  'settings.badge.corner': 'Ring corner',
   'settings.badge.corner.tl': 'Top left',
   'settings.badge.corner.tr': 'Top right',
   'settings.badge.corner.bl': 'Bottom left',

@@ -1,119 +1,104 @@
 <p align="center"><img src="assets/logo/icon.svg" width="88" height="88" alt="Userscript+ logo"></p>
 
-# Userscript+
+<h1 align="center">Userscript+</h1>
 
-Find and install userscripts for the website you are visiting — from Greasy Fork and optional community sources, right inside a lightweight page panel or browser extension popup.
+<p align="center">See every userscript available for the site you are on — and install one in a click.</p>
 
-**English** · [简体中文](README-ZH.md) · [Русский](README-RU.md)
+<p align="center"><b>English</b> · <a href="README-ZH.md">简体中文</a> · <a href="README-RU.md">Русский</a></p>
 
-Userscript+ Next is a full rewrite of Userscript+ in TypeScript, Preact, and Signals, shipping as both a universal userscript and a Manifest V3 browser extension.
+<p align="center"><img src="docs/media/userscript-plus-en.gif" width="960" alt="Userscript+ on github.com: a countdown ring shows 1,309 scripts, hovering opens the list, sorting, searching, opening details and installing a script"></p>
 
-## What It Does
+## Why Userscript+
 
-- **Per-site script discovery**: Automatically queries enabled sources for the current domain with accurate total counts and full pagination.
-- **Non-intrusive notifications**: Shows a brief toast notification that collapses into a persistent corner badge you can reopen any time (with per-site hide support).
-- **Search, sort & filters**: Instant search, 7 sort modes (relevance, daily installs, total installs, rating, recently updated, newest, name), and filters for script language, minimum installs, and update recency.
-- **Dark mode**: Supports System, Light, and Dark themes.
-- **Mobile-friendly**: Adapts into a responsive bottom sheet on narrow phone screens.
-- **Works on strict-CSP sites**: Renders inside an isolated Shadow DOM with no iframes or `eval`.
-- **8 UI languages**: English, 简体中文, 繁體中文, 日本語, Русский, Français, Türkçe, and Italiano.
-- **Pluggable script sources**: Greasy Fork is enabled by default; Sleazy Fork is available as an opt-in source with an 18+ confirmation prompt.
+Most sites have userscripts that make them better, but you rarely know they exist. Userscript+ checks
+[Greasy Fork](https://greasyfork.org) for the site you are visiting and quietly tells you how many
+scripts it found. When you are curious, the list is one hover away.
+
+- **Quiet by default.** A small ring in the corner shows the number of scripts and counts down for a
+  few seconds, then disappears. Rest the pointer on it to open the list; close the list and it stays
+  gone until you reload.
+- **Built for comparing.** One compact row per script: name, author, a one-line description, daily
+  installs, total installs and last update, side by side. Click a row for the full description,
+  version, license, ratings and links.
+- **Signals that matter.** Mostly negative ratings and scripts that have not been updated for over a
+  year are highlighted, so abandoned or disliked scripts stand out.
+- **Find the right one fast.** Sort by clicking a column, search name, description and author, and
+  filter by script language, minimum installs or how recently it was updated.
+- **Accurate and complete.** The count matches the list, and the list pages through every script for
+  the site, not only the first page.
+- **Fast.** Requests start as the page starts loading, in parallel; the ring appears as soon as the
+  first results arrive (the exact total fills in a moment later), and results are cached.
+- **Fits any page.** Runs in an isolated Shadow DOM, works on sites with strict Content Security
+  Policies, never lets your typing trigger the site's own shortcuts, and follows your light or dark
+  theme. On phones the list becomes a bottom sheet.
+- **8 languages.** English, 简体中文, 繁體中文, 日本語, Русский, Français, Türkçe and Italiano.
 
 ## Install
 
 ### Userscript
 
-1. Install a userscript manager such as [Tampermonkey](https://www.tampermonkey.net/), [Violentmonkey](https://violentmonkey.github.io/), or [ScriptCat](https://docs.scriptcat.org/).
-2. Install the latest build directly:
-   **[Install userscript-plus.user.js](https://github.com/jae-jae/Userscript-Plus/releases/latest/download/userscript-plus.user.js)**
+1. Install a userscript manager: [Tampermonkey](https://www.tampermonkey.net/),
+   [Violentmonkey](https://violentmonkey.github.io/) or [ScriptCat](https://docs.scriptcat.org/).
+2. Install **[userscript-plus.user.js](https://github.com/jae-jae/Userscript-Plus/releases/latest/download/userscript-plus.user.js)**.
+   Your manager will keep it up to date.
 
-### Browser Extension
+### Browser extension
 
-1. Download the archive for **Chrome**, **Edge**, or **Firefox** from the [latest GitHub Release](https://github.com/jae-jae/Userscript-Plus/releases/latest) and extract it.
-2. Load it in developer mode:
-   - **Chrome / Edge**: Open `chrome://extensions` (or `edge://extensions`), enable **Developer mode**, and click **Load unpacked** on the extracted folder.
-   - **Firefox**: Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…**, and select `manifest.json` inside the extracted folder.
-3. Official store listings (Chrome Web Store, Edge Add-ons, Firefox Add-ons) are coming soon.
+Download the package for Chrome, Edge or Firefox from the
+[latest release](https://github.com/jae-jae/Userscript-Plus/releases/latest), unzip it, and load it:
 
-### Userscript vs. Extension
+- **Chrome / Edge**: open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**,
+  click **Load unpacked** and pick the unzipped folder.
+- **Firefox**: open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick
+  `manifest.json` in the unzipped folder.
 
-| Feature                          | Userscript                  | Browser Extension                                |
-| -------------------------------- | --------------------------- | ------------------------------------------------ |
-| Setup                            | Needs only a script manager | Separate extension package (MV3)                 |
-| Toolbar icon count & popup       | —                           | Shows script count on the icon and opens a popup |
-| Page toast, corner badge & panel | Yes                         | Yes                                              |
-| Strict-CSP bypass                | Via `GM_xmlhttpRequest`     | Via extension service worker                     |
+The extension also shows the count on its toolbar icon and opens the list from the toolbar.
 
-## Usage
+## Using it
 
-- **Corner badge**: Displays the number of available scripts for the current site; click it any time to reopen the panel.
-- **Panel & script cards**: Browse scripts, expand descriptions or **Details** (creation date, size, support link, source page), filter by language/installs/recency, and click **Install** to hand off to your userscript manager.
-- **Per-site hide**: Use **Hide on this site** in the panel footer to suppress notifications on a specific domain; re-enable it from the footer or **Settings → Hidden sites**.
-- **Keyboard shortcuts**:
-  - `/` — Focus the script search input
-  - `Esc` — Close the open filter popover or dismiss the panel
-- **Manager menu command**: Use **Open Userscript+** in your userscript manager's menu to open the panel even on sites where notifications are hidden or set to silent.
-- **Settings** (gear icon in the panel header):
-  - **Theme**: System, Light, or Dark
-  - **Language**: Auto (browser) or any of the 8 built-in locales
-  - **Notifications**: Toast, Badge only, or Silent, plus configurable toast duration (3–30 seconds)
-  - **Badge corner**: Top left, Top right, Bottom left, or Bottom right
-  - **Script sources**: Toggle sources on/off (with an 18+ confirmation dialog for NSFW sources)
-  - **Hidden sites**: Manage and restore per-site hidden domains
-  - **Reset**: Restore all settings to defaults
+- **The ring**: appears in the bottom-right corner when scripts exist for the site. Rest the pointer on
+  it (or click it) to open the list. While the first page is in, it may show an estimate such as `100+`.
+- **Close** with × or `Esc` — Userscript+ stays out of the way until you reload the page. To open it
+  again, use **Open Userscript+** in your userscript manager's menu.
+- **Install**: hover a row and click the green **Install** button; your userscript manager takes over.
+- **Keyboard**: `/` focuses the search box, `Esc` closes.
+- **Hide on this site** (footer) turns Userscript+ off for the current domain; undo it from the menu
+  command or **Settings → Hidden sites**.
+- **Settings** (gear icon): theme, language, what happens on page load (countdown ring then hide, keep
+  the ring visible, or show nothing and open from the menu), countdown length, ring corner, script
+  sources, and hidden sites.
 
 ## Privacy
 
-- **No tracking or analytics**: Userscript+ collects no telemetry.
-- **Direct source requests only**: Network requests are sent exclusively to the public APIs of the script sources you have enabled.
-- **Local storage only**: Preferences, hidden sites, and cached script metadata stay in your browser storage.
+Userscript+ has no analytics and no tracking. The only network requests go to the public APIs of the
+script sources you have enabled (Greasy Fork by default). Settings and caches stay in your browser.
 
 ## Development
 
-Requires **Node.js ≥ 22** and **pnpm**.
+Requires Node.js 22+ and pnpm.
 
 ```bash
-# Install workspace dependencies
 pnpm install
-
-# Launch the interactive UI playground with mock data
-pnpm --filter @usp/ui dev
-
-# Build the userscript
-pnpm --filter @usp/userscript build
-
-# Develop, build, or package the browser extension
-pnpm --filter @usp/extension dev
-pnpm --filter @usp/extension dev:firefox
-pnpm --filter @usp/extension build
+pnpm --filter @usp/ui dev            # UI playground with sample data
+pnpm --filter @usp/userscript build  # → apps/userscript/dist/userscript-plus.user.js
+pnpm --filter @usp/extension build   # → apps/extension/.output/{chrome,edge,firefox}-mv3
 pnpm --filter @usp/extension zip
-
-# Quality checks
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm e2e
+pnpm lint && pnpm typecheck && pnpm test && pnpm e2e
 ```
 
-### Repository Layout
+| Path               | What it is                                                                               |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| `packages/core`    | Shared types, settings, the per-site catalog, search / filter / sort, i18n               |
+| `packages/sources` | Script sources (Greasy Fork, Sleazy Fork) — [how to add one](packages/sources/README.md) |
+| `packages/ui`      | The interface (Preact + Signals, Shadow DOM)                                             |
+| `apps/userscript`  | The userscript build (vite-plugin-monkey)                                                |
+| `apps/extension`   | The browser extension for Chrome, Edge and Firefox (WXT, Manifest V3)                    |
+| `assets/logo`      | The logo — [usage notes](assets/logo/README.md)                                          |
 
-- `packages/core` — Domain resolution, catalog state, query/filter/sort engine, i18n, settings, and storage contracts.
-- `packages/sources` — Built-in script source plugins (`Greasy Fork` and `Sleazy Fork`).
-- `packages/ui` — Preact + Signals interface, Shadow DOM stylesheets, and standalone UI playground.
-- `apps/userscript` — Userscript entry point and build configuration (`vite-plugin-monkey`).
-- `apps/extension` — Manifest V3 browser extension for Chrome, Edge, and Firefox (`wxt`).
-
-## Adding a Script Source
-
-Script sources are compile-time plugins implementing `ScriptSource`. See [`packages/sources/README.md`](packages/sources/README.md) for the full contract and step-by-step instructions.
-
-## Version 2
-
-The previous Vue 2 implementation is preserved on the [`v2`](https://github.com/jae-jae/Userscript-Plus/tree/v2) branch.
-
-## Contributing Translations
-
-Translation catalogs live in [`packages/core/src/i18n/locales/`](packages/core/src/i18n/locales/), with [`en.ts`](packages/core/src/i18n/locales/en.ts) as the source of truth. Run `pnpm exec vitest run --project core` to verify missing keys, plural forms, and placeholders.
+- **Translations** live in [`packages/core/src/i18n/locales/`](packages/core/src/i18n/locales/), with
+  `en.ts` as the reference. `pnpm exec vitest run --project core` checks that every key is translated.
+- **README animation**: `pnpm --filter @usp/userscript exec vite build --mode e2e && node apps/userscript/scripts/readme-media.mjs`
+  re-records `docs/media/` from recorded data, so it always matches the current interface.
 
 ## License
 
