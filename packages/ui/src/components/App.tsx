@@ -2,6 +2,7 @@ import { type Signal, signal } from '@preact/signals'
 import type { AppServices } from '@usp/core'
 import type { JSX } from 'preact'
 import { useLayoutEffect, useRef } from 'preact/hooks'
+import { prefersReducedMotion } from '../utils/format'
 import { resolveTheme, type SystemThemeTracker } from '../utils/theme'
 import { Badge } from './Badge'
 import { Panel } from './Panel'
@@ -9,6 +10,7 @@ import { Toast } from './Toast'
 
 export interface AppController {
   isOpen: Signal<boolean>
+  isClosing: Signal<boolean>
   toastVisible: Signal<boolean>
   badgeUnlocked: Signal<boolean>
   view: Signal<'list' | 'settings'>
@@ -25,15 +27,22 @@ export function createAppController(
   const notifyMode = services.settings.value.value.notify.mode
 
   const isOpen = signal(mode === 'popup' ? true : initiallyOpen)
+  const isClosing = signal(false)
   const toastVisible = signal(mode === 'page' && !initiallyOpen && notifyMode === 'toast')
   const badgeUnlocked = signal(mode === 'page' && (initiallyOpen || notifyMode !== 'silent'))
   const view = signal<'list' | 'settings'>('list')
+
+  const canAnimate = () =>
+    typeof Element !== 'undefined' &&
+    typeof Element.prototype.animate === 'function' &&
+    !prefersReducedMotion()
 
   const open = () => {
     if (mode === 'popup') {
       isOpen.value = true
       return
     }
+    isClosing.value = false
     toastVisible.value = false
     badgeUnlocked.value = true
     isOpen.value = true
@@ -41,12 +50,18 @@ export function createAppController(
 
   const close = () => {
     if (mode === 'popup') return
-    isOpen.value = false
+    if (!isOpen.value) return
+    if (canAnimate()) {
+      isClosing.value = true
+    } else {
+      isClosing.value = false
+      isOpen.value = false
+    }
   }
 
   const toggle = () => {
     if (mode === 'popup') return
-    if (isOpen.value) {
+    if (isOpen.value && !isClosing.value) {
       close()
     } else {
       open()
@@ -55,6 +70,7 @@ export function createAppController(
 
   return {
     isOpen,
+    isClosing,
     toastVisible,
     badgeUnlocked,
     view,
@@ -80,6 +96,7 @@ export function App({ services, mode, controller, themeTracker }: AppProps): JSX
   const pendingFocusBadgeRef = useRef(false)
 
   const isOpen = controller.isOpen.value
+  const isClosing = controller.isClosing.value
   const toastVisible = controller.toastVisible.value
   const badgeUnlocked = controller.badgeUnlocked.value
 
@@ -98,10 +115,16 @@ export function App({ services, mode, controller, themeTracker }: AppProps): JSX
     controller.close()
   }
 
+  const handleCloseComplete = () => {
+    controller.isClosing.value = false
+    controller.isOpen.value = false
+  }
+
   const handleHideSite = () => {
     const hosts = settings.disabledHosts
     const nextHosts = hosts.includes(services.domain) ? hosts : [...hosts, services.domain]
     controller.toastVisible.value = false
+    controller.isClosing.value = false
     controller.isOpen.value = false
     void services.settings.update({ disabledHosts: nextHosts })
   }
@@ -127,7 +150,9 @@ export function App({ services, mode, controller, themeTracker }: AppProps): JSX
               services={services}
               mode="page"
               view={controller.view}
+              closing={isClosing}
               onClose={() => handleClose(true)}
+              onCloseComplete={handleCloseComplete}
               onHideSite={handleHideSite}
             />
           )}

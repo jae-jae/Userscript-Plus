@@ -144,6 +144,54 @@ export function ChevronLeftIcon(props: IconProps): JSX.Element {
   )
 }
 
+export function ChevronRightIcon(props: IconProps): JSX.Element {
+  return (
+    <Svg {...props}>
+      <path d="m9 18 6-6-6-6" />
+    </Svg>
+  )
+}
+
+export function CheckIcon(props: IconProps): JSX.Element {
+  return (
+    <Svg {...props}>
+      <path d="M20 6 9 17l-5-5" />
+    </Svg>
+  )
+}
+
+export function ArrowUpRightIcon(props: IconProps): JSX.Element {
+  return (
+    <Svg {...props}>
+      <path d="M7 17 17 7M7 7h10v10" />
+    </Svg>
+  )
+}
+
+export function SlidersIcon(props: IconProps): JSX.Element {
+  return (
+    <Svg {...props}>
+      <line x1="21" x2="14" y1="4" y2="4" />
+      <line x1="10" x2="3" y1="4" y2="4" />
+      <line x1="21" x2="12" y1="12" y2="12" />
+      <line x1="8" x2="3" y1="12" y2="12" />
+      <line x1="21" x2="16" y1="20" y2="20" />
+      <line x1="12" x2="3" y1="20" y2="20" />
+      <line x1="14" x2="14" y1="2" y2="6" />
+      <line x1="8" x2="8" y1="10" y2="14" />
+      <line x1="16" x2="16" y1="18" y2="22" />
+    </Svg>
+  )
+}
+
+export function SortLinesIcon(props: IconProps): JSX.Element {
+  return (
+    <Svg {...props}>
+      <path d="m3 16 4 4 4-4M7 20V4M11 4h10M11 8h7M11 12h4" />
+    </Svg>
+  )
+}
+
 export function FilterIcon(props: IconProps): JSX.Element {
   return (
     <Svg {...props}>

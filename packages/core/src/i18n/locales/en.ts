@@ -22,9 +22,15 @@ export const en = {
   'panel.settings': 'Settings',
   'panel.close': 'Close panel',
 
-  'panel.search.placeholder': 'Search scripts… (/)',
+  'panel.search.placeholder': 'Search name, description, author',
   'panel.search.label': 'Search scripts',
   'panel.search.clear': 'Clear search',
+
+  'panel.col.script': 'Script',
+  'panel.col.daily': 'Daily',
+  'panel.col.total': 'Total',
+  'panel.col.rating': 'Rating',
+  'panel.col.updated': 'Updated',
 
   'panel.sort.label': 'Sort by',
   'panel.sort.relevance': 'Relevance',
@@ -39,6 +45,7 @@ export const en = {
 
   'panel.filters.button': 'Filters',
   'panel.filters.title': 'Filter scripts',
+  'panel.filters.moreSorting': 'More sorting',
   'panel.filters.language': 'Script language',
   'panel.filters.languageEmpty': 'No language tags in loaded scripts',
   'panel.filters.minInstalls': 'Minimum installs',
@@ -72,6 +79,8 @@ export const en = {
   'card.install': 'Install',
   'card.installAria': 'Install {name}',
   'card.installUnsafe': 'Install disabled: unsafe install URL',
+  'card.opening': 'Opening…',
+  'card.opened': 'Opened',
   'card.more': 'More',
   'card.less': 'Less',
   'card.version': 'v{version}',
@@ -80,7 +89,10 @@ export const en = {
   'card.totalInstalls': '{count} installs',
   'card.totalInstallsTitle': '{count} total installs',
   'card.ratingsTitle': 'Ratings: {good} good, {ok} ok, {bad} bad',
+  'card.noRatings': 'No ratings',
   'card.updated': 'Updated {relative}',
+  'card.updatedDate': 'Updated {date}',
+  'card.narrowMeta': '{daily} · {total} · {rating} · {updated}',
   'card.details': 'Details',
   'card.created': 'Created',
   'card.codeSize': 'Size',
@@ -88,6 +100,8 @@ export const en = {
   'card.sourcePage': 'Source page',
   'card.unknownAuthor': 'Unknown',
 
+  'footer.loadedScroll': 'Loaded {loaded} / {total} · Scroll for more',
+  'footer.loadedAll': '{count} loaded',
   'footer.viewAllOn': 'View all on {source}',
   'footer.hideOnSite': 'Hide on this site',
   'footer.unhideOnSite': 'Show on this site',

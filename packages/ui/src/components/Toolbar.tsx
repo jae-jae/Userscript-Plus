@@ -3,18 +3,9 @@ import type { AppServices, SortKey } from '@usp/core'
 import type { JSX, RefObject } from 'preact'
 import { useEffect, useRef } from 'preact/hooks'
 import { getLanguageLabel, getPrimarySubtag } from '../utils/format'
-import { CloseIcon, FilterIcon, SearchIcon, SortAscIcon, SortDescIcon } from './Icons'
+import { CloseIcon, SearchIcon, SlidersIcon, SortAscIcon, SortDescIcon, SortLinesIcon } from './Icons'
 
-interface ToolbarProps {
-  services: AppServices
-  searchInput: Signal<string>
-  debouncedSearch: Signal<string>
-  filterOpen: Signal<boolean>
-  searchInputRef: RefObject<HTMLInputElement | null>
-  onClearAll: () => void
-}
-
-const SORT_OPTIONS: ReadonlyArray<{ key: SortKey; labelKey: string }> = [
+export const SORT_OPTIONS: ReadonlyArray<{ key: SortKey; labelKey: string }> = [
   { key: 'relevance', labelKey: 'panel.sort.relevance' },
   { key: 'daily', labelKey: 'panel.sort.daily' },
   { key: 'total', labelKey: 'panel.sort.total' },
@@ -24,7 +15,24 @@ const SORT_OPTIONS: ReadonlyArray<{ key: SortKey; labelKey: string }> = [
   { key: 'name', labelKey: 'panel.sort.name' },
 ]
 
-const MIN_INSTALLS_OPTIONS: ReadonlyArray<{ value: number; label?: string }> = [
+const MORE_SORT_OPTIONS: ReadonlyArray<{ key: SortKey; labelKey: string }> = [
+  { key: 'relevance', labelKey: 'panel.sort.relevance' },
+  { key: 'created', labelKey: 'panel.sort.created' },
+  { key: 'name', labelKey: 'panel.sort.name' },
+]
+
+const COLUMN_SORT_KEYS: ReadonlyArray<{
+  key: 'daily' | 'total' | 'rating' | 'updated'
+  colKey: string
+  titleKey: string
+}> = [
+  { key: 'daily', colKey: 'panel.col.daily', titleKey: 'panel.sort.daily' },
+  { key: 'total', colKey: 'panel.col.total', titleKey: 'panel.sort.total' },
+  { key: 'rating', colKey: 'panel.col.rating', titleKey: 'panel.sort.rating' },
+  { key: 'updated', colKey: 'panel.col.updated', titleKey: 'panel.sort.updated' },
+]
+
+const MIN_INSTALLS_OPTIONS: ReadonlyArray<{ value: number }> = [
   { value: 0 },
   { value: 100 },
   { value: 1000 },
@@ -40,21 +48,23 @@ const UPDATED_WITHIN_OPTIONS: ReadonlyArray<{ days: number | null; labelKey: str
   { days: 730, labelKey: 'panel.filters.updatedWithin.2y' },
 ]
 
-export function Toolbar({
+interface SearchInputProps {
+  services: AppServices
+  searchInput: Signal<string>
+  debouncedSearch: Signal<string>
+  searchInputRef: RefObject<HTMLInputElement | null>
+  isNarrow: boolean
+}
+
+export function SearchField({
   services,
   searchInput,
   debouncedSearch,
-  filterOpen,
   searchInputRef,
-  onClearAll,
-}: ToolbarProps): JSX.Element {
-  const settings = services.settings.value.value
-  const catalogState = services.catalog.state.value
+  isNarrow,
+}: SearchInputProps): JSX.Element {
   const { i18n } = services
-
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const popoverRef = useRef<HTMLDivElement>(null)
-  const filterBtnRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     return () => {
@@ -63,6 +73,120 @@ export function Toolbar({
       }
     }
   }, [])
+
+  const handleSearchInput = (value: string) => {
+    searchInput.value = value
+    if (debounceTimerRef.current !== null) {
+      clearTimeout(debounceTimerRef.current)
+    }
+    debounceTimerRef.current = setTimeout(() => {
+      debounceTimerRef.current = null
+      debouncedSearch.value = value
+    }, 150)
+  }
+
+  const handleClearSearch = () => {
+    if (debounceTimerRef.current !== null) {
+      clearTimeout(debounceTimerRef.current)
+      debounceTimerRef.current = null
+    }
+    searchInput.value = ''
+    debouncedSearch.value = ''
+    searchInputRef.current?.focus()
+  }
+
+  return (
+    <label class={isNarrow ? 'usp-search usp-search--narrow' : 'usp-search'}>
+      <SearchIcon size={isNarrow ? 15 : 14} />
+      <input
+        ref={searchInputRef}
+        type="search"
+        class="usp-search-input"
+        value={searchInput.value}
+        placeholder={i18n.t('panel.search.placeholder')}
+        aria-label={i18n.t('panel.search.label')}
+        onInput={(e) => handleSearchInput((e.currentTarget as HTMLInputElement).value)}
+      />
+      {searchInput.value.length > 0 ? (
+        <button
+          type="button"
+          class="usp-search-clear"
+          aria-label={i18n.t('panel.search.clear')}
+          onClick={(e) => {
+            e.preventDefault()
+            handleClearSearch()
+          }}
+        >
+          <CloseIcon size={13} />
+        </button>
+      ) : (
+        !isNarrow && <kbd class="usp-kbd">/</kbd>
+      )}
+    </label>
+  )
+}
+
+interface FilterButtonProps {
+  services: AppServices
+  filterOpen: Signal<boolean>
+  filterBtnRef: RefObject<HTMLButtonElement | null>
+  activeFilterCount: number
+}
+
+export function FilterButton({
+  services,
+  filterOpen,
+  filterBtnRef,
+  activeFilterCount,
+}: FilterButtonProps): JSX.Element {
+  const { i18n } = services
+  return (
+    <button
+      ref={filterBtnRef}
+      type="button"
+      class="usp-icon-btn usp-filter-btn"
+      aria-label={i18n.t('panel.filters.button')}
+      title={i18n.t('panel.filters.button')}
+      aria-expanded={filterOpen.value ? 'true' : 'false'}
+      data-active={activeFilterCount > 0 ? 'true' : 'false'}
+      onClick={() => {
+        filterOpen.value = !filterOpen.value
+      }}
+    >
+      <SlidersIcon size={16} />
+      {activeFilterCount > 0 && <span class="usp-filter-badge" aria-hidden="true" />}
+    </button>
+  )
+}
+
+interface ToolbarProps {
+  services: AppServices
+  searchInput: Signal<string>
+  debouncedSearch: Signal<string>
+  filterOpen: Signal<boolean>
+  searchInputRef: RefObject<HTMLInputElement | null>
+  filterBtnRef: RefObject<HTMLButtonElement | null>
+  isNarrow: boolean
+  activeFilterCount: number
+  onClearAll: () => void
+}
+
+export function Toolbar({
+  services,
+  searchInput,
+  debouncedSearch,
+  filterOpen,
+  searchInputRef,
+  filterBtnRef,
+  isNarrow,
+  activeFilterCount,
+  onClearAll,
+}: ToolbarProps): JSX.Element {
+  const settings = services.settings.value.value
+  const catalogState = services.catalog.state.value
+  const { i18n } = services
+
+  const popoverRef = useRef<HTMLElement>(null)
 
   // Close popover when clicking outside or pressing Escape
   useEffect(() => {
@@ -121,33 +245,10 @@ export function Toolbar({
     }
   }, [filterOpen.value])
 
-  const handleSearchInput = (value: string) => {
-    searchInput.value = value
-    if (debounceTimerRef.current !== null) {
-      clearTimeout(debounceTimerRef.current)
-    }
-    debounceTimerRef.current = setTimeout(() => {
-      debounceTimerRef.current = null
-      debouncedSearch.value = value
-    }, 150)
-  }
-
-  const handleClearSearch = () => {
-    if (debounceTimerRef.current !== null) {
-      clearTimeout(debounceTimerRef.current)
-      debounceTimerRef.current = null
-    }
-    searchInput.value = ''
-    debouncedSearch.value = ''
-    searchInputRef.current?.focus()
-  }
-
-  const handleSortKeyChange = (key: SortKey) => {
+  const handleSortKeySelect = (key: SortKey) => {
+    const dir = settings.sort.key === key ? (settings.sort.dir === 'desc' ? 'asc' : 'desc') : 'desc'
     void services.settings.update({
-      sort: {
-        ...settings.sort,
-        key,
-      },
+      sort: { key, dir },
     })
   }
 
@@ -161,7 +262,6 @@ export function Toolbar({
     })
   }
 
-  // Build available script languages from loaded items
   const localeCounts = new Map<string, number>()
   for (const item of catalogState.items) {
     if (!item.locale) continue
@@ -204,51 +304,39 @@ export function Toolbar({
     })
   }
 
-  const activeFilterCount =
-    settings.filters.locales.length +
-    (settings.filters.minTotalInstalls > 0 ? 1 : 0) +
-    (settings.filters.updatedWithinDays !== null ? 1 : 0)
-
   const updatedLabelForDays = (days: number | null): string => {
     const match = UPDATED_WITHIN_OPTIONS.find((opt) => opt.days === days)
     return match ? i18n.t(match.labelKey) : `${days}d`
   }
 
   return (
-    <div class="usp-toolbar-wrap">
-      <div class="usp-toolbar">
-        <div class="usp-search-box">
-          <span class="usp-search-icon">
-            <SearchIcon size={15} />
-          </span>
-          <input
-            ref={searchInputRef}
-            type="search"
-            class="usp-search-input"
-            value={searchInput.value}
-            placeholder={i18n.t('panel.search.placeholder')}
-            aria-label={i18n.t('panel.search.label')}
-            onInput={(e) => handleSearchInput((e.currentTarget as HTMLInputElement).value)}
+    <>
+      {isNarrow && (
+        <div class="usp-subbar">
+          <SearchField
+            services={services}
+            searchInput={searchInput}
+            debouncedSearch={debouncedSearch}
+            searchInputRef={searchInputRef}
+            isNarrow={true}
           />
-          {searchInput.value.length > 0 && (
-            <button
-              type="button"
-              class="usp-search-clear"
-              aria-label={i18n.t('panel.search.clear')}
-              onClick={handleClearSearch}
-            >
-              <CloseIcon size={14} />
-            </button>
-          )}
-        </div>
 
-        <div class="usp-toolbar-controls">
-          <div class="usp-sort-group">
+          <div class="usp-narrow-sort-wrap" title={i18n.t('panel.sort.label')}>
+            <span class="usp-icon-btn usp-narrow-sort-btn" aria-hidden="true">
+              <SortLinesIcon size={16} />
+            </span>
             <select
-              class="usp-select"
+              class="usp-narrow-sort-select"
               aria-label={i18n.t('panel.sort.label')}
               value={settings.sort.key}
-              onChange={(e) => handleSortKeyChange((e.currentTarget as HTMLSelectElement).value as SortKey)}
+              onChange={(e) =>
+                void services.settings.update({
+                  sort: {
+                    ...settings.sort,
+                    key: (e.currentTarget as HTMLSelectElement).value as SortKey,
+                  },
+                })
+              }
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.key} value={opt.key}>
@@ -256,36 +344,16 @@ export function Toolbar({
                 </option>
               ))}
             </select>
-
-            <button
-              type="button"
-              class="usp-icon-btn"
-              aria-label={
-                settings.sort.dir === 'asc' ? i18n.t('panel.sort.dirAsc') : i18n.t('panel.sort.dirDesc')
-              }
-              title={settings.sort.dir === 'asc' ? i18n.t('panel.sort.dirAsc') : i18n.t('panel.sort.dirDesc')}
-              onClick={handleSortDirToggle}
-            >
-              {settings.sort.dir === 'asc' ? <SortAscIcon size={16} /> : <SortDescIcon size={16} />}
-            </button>
           </div>
 
-          <button
-            ref={filterBtnRef}
-            type="button"
-            class="usp-filter-btn"
-            aria-expanded={filterOpen.value ? 'true' : 'false'}
-            data-active={activeFilterCount > 0 ? 'true' : 'false'}
-            onClick={() => {
-              filterOpen.value = !filterOpen.value
-            }}
-          >
-            <FilterIcon size={14} />
-            <span>{i18n.t('panel.filters.button')}</span>
-            {activeFilterCount > 0 && <span class="usp-filter-count">{activeFilterCount}</span>}
-          </button>
+          <FilterButton
+            services={services}
+            filterOpen={filterOpen}
+            filterBtnRef={filterBtnRef}
+            activeFilterCount={activeFilterCount}
+          />
         </div>
-      </div>
+      )}
 
       {filterOpen.value && (
         <section ref={popoverRef} class="usp-filter-popover" aria-label={i18n.t('panel.filters.title')}>
@@ -368,6 +436,41 @@ export function Toolbar({
               })}
             </div>
           </div>
+
+          <div class="usp-filter-section">
+            <div class="usp-filter-label-row">
+              <span class="usp-filter-label">{i18n.t('panel.filters.moreSorting')}</span>
+              <button
+                type="button"
+                class="usp-icon-btn"
+                aria-label={
+                  settings.sort.dir === 'asc' ? i18n.t('panel.sort.dirAsc') : i18n.t('panel.sort.dirDesc')
+                }
+                title={
+                  settings.sort.dir === 'asc' ? i18n.t('panel.sort.dirAsc') : i18n.t('panel.sort.dirDesc')
+                }
+                onClick={handleSortDirToggle}
+              >
+                {settings.sort.dir === 'asc' ? <SortAscIcon size={14} /> : <SortDescIcon size={14} />}
+              </button>
+            </div>
+            <div class="usp-pill-group">
+              {MORE_SORT_OPTIONS.map((opt) => {
+                const pressed = settings.sort.key === opt.key
+                return (
+                  <button
+                    key={opt.key}
+                    type="button"
+                    class="usp-choice-pill"
+                    aria-pressed={pressed ? 'true' : 'false'}
+                    onClick={() => handleSortKeySelect(opt.key)}
+                  >
+                    {i18n.t(opt.labelKey)}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
         </section>
       )}
 
@@ -437,6 +540,35 @@ export function Toolbar({
           </button>
         </div>
       )}
-    </div>
+
+      {!isNarrow && (
+        <div class="usp-cols">
+          <span />
+          <span>{i18n.t('panel.col.script')}</span>
+          {COLUMN_SORT_KEYS.map((col) => {
+            const isSorted = settings.sort.key === col.key
+            const isAsc = isSorted && settings.sort.dir === 'asc'
+            return (
+              <button
+                key={col.key}
+                type="button"
+                class={[isSorted ? 'usp-col-sorted' : '', isAsc ? 'usp-col-asc' : '']
+                  .filter(Boolean)
+                  .join(' ')}
+                title={i18n.t(col.titleKey)}
+                aria-pressed={isSorted ? 'true' : 'false'}
+                onClick={() => handleSortKeySelect(col.key)}
+              >
+                <span>{i18n.t(col.colKey)}</span>
+                <span class="usp-col-arrow" aria-hidden="true">
+                  ↓
+                </span>
+              </button>
+            )
+          })}
+          <span />
+        </div>
+      )}
+    </>
   )
 }

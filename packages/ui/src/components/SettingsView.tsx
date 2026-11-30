@@ -13,6 +13,7 @@ import { AlertIcon, ChevronLeftIcon, CloseIcon } from './Icons'
 
 interface SettingsViewProps {
   services: AppServices
+  animateClass?: string
   onBack: () => void
 }
 
@@ -46,7 +47,7 @@ const CORNERS: ReadonlyArray<{ value: BadgeCorner; labelKey: string }> = [
   { value: 'br', labelKey: 'settings.badge.corner.br' },
 ]
 
-export function SettingsView({ services, onBack }: SettingsViewProps): JSX.Element {
+export function SettingsView({ services, animateClass, onBack }: SettingsViewProps): JSX.Element {
   const settings = services.settings.value.value
   const { i18n } = services
 
@@ -104,10 +105,10 @@ export function SettingsView({ services, onBack }: SettingsViewProps): JSX.Eleme
   }
 
   return (
-    <div class="usp-settings">
+    <div class={['usp-settings', animateClass].filter(Boolean).join(' ')}>
       <div class="usp-settings-nav">
         <button type="button" class="usp-btn usp-btn--ghost usp-btn--sm" onClick={onBack}>
-          <ChevronLeftIcon size={16} />
+          <ChevronLeftIcon size={15} />
           <span>{i18n.t('settings.back')}</span>
         </button>
         <h2 class="usp-settings-heading">{i18n.t('settings.title')}</h2>
@@ -197,12 +198,12 @@ export function SettingsView({ services, onBack }: SettingsViewProps): JSX.Eleme
 
         <div class="usp-setting-row">
           <span class="usp-setting-label">{i18n.t('settings.badge.corner')}</span>
-          <fieldset class="usp-corner-grid" aria-label={i18n.t('settings.badge.corner')}>
+          <fieldset class="usp-segmented" aria-label={i18n.t('settings.badge.corner')}>
             {CORNERS.map((item) => (
               <button
                 key={item.value}
                 type="button"
-                class="usp-choice-pill"
+                class="usp-seg-btn"
                 aria-pressed={settings.badge.corner === item.value ? 'true' : 'false'}
                 onClick={() =>
                   void services.settings.update({
@@ -221,7 +222,7 @@ export function SettingsView({ services, onBack }: SettingsViewProps): JSX.Eleme
       </section>
 
       <section class="usp-settings-group">
-        <span class="usp-setting-label">{i18n.t('settings.sources')}</span>
+        <span class="usp-setting-section-title">{i18n.t('settings.sources')}</span>
         {services.sources.map((source) => {
           const enabled = isSourceEnabled(settings, source)
           const awaitingConfirm = pendingNsfwSourceId.value === source.id
@@ -229,7 +230,7 @@ export function SettingsView({ services, onBack }: SettingsViewProps): JSX.Eleme
             <div key={source.id} class="usp-source-item">
               <div class="usp-source-row">
                 <div class="usp-source-info">
-                  <label class="usp-switch">
+                  <label class="usp-toggle">
                     <input
                       type="checkbox"
                       checked={enabled}
@@ -255,7 +256,7 @@ export function SettingsView({ services, onBack }: SettingsViewProps): JSX.Eleme
                   <div class="usp-confirm-actions">
                     <button
                       type="button"
-                      class="usp-btn usp-btn--primary usp-btn--sm"
+                      class="usp-btn usp-btn--accent usp-btn--sm"
                       onClick={() => confirmEnableNsfw(source.id)}
                     >
                       {i18n.t('settings.sources.nsfwConfirm')}
@@ -278,9 +279,9 @@ export function SettingsView({ services, onBack }: SettingsViewProps): JSX.Eleme
       </section>
 
       <section class="usp-settings-group">
-        <span class="usp-setting-label">{i18n.t('settings.hiddenSites')}</span>
+        <span class="usp-setting-section-title">{i18n.t('settings.hiddenSites')}</span>
         {settings.disabledHosts.length === 0 ? (
-          <span class="usp-muted">{i18n.t('settings.hiddenSites.empty')}</span>
+          <span class="usp-hidden-empty">{i18n.t('settings.hiddenSites.empty')}</span>
         ) : (
           <div class="usp-hidden-list">
             {settings.disabledHosts.map((host) => (

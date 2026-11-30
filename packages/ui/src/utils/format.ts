@@ -64,3 +64,33 @@ export function getCornerPositionStyle(corner: BadgeCorner, offsetY: number): Re
       return { bottom: y, right: x }
   }
 }
+
+export type Freshness = 'new' | 'mid' | 'old'
+
+export function getFreshness(iso: string): Freshness {
+  const ms = Date.parse(iso)
+  if (!Number.isFinite(ms)) return 'old'
+  const days = (Date.now() - ms) / 86_400_000
+  if (days <= 30) return 'new'
+  if (days <= 180) return 'mid'
+  return 'old'
+}
+
+export function getRatingPercent(ratings: { good: number; ok: number; bad: number }): number | null {
+  const total = ratings.good + ratings.ok + ratings.bad
+  if (total <= 0) return null
+  return Math.round(((ratings.good + 0.5 * ratings.ok) / total) * 100)
+}
+
+export function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  } catch {
+    return false
+  }
+}
+
+export function canAnimateElement(el: Element | null | undefined): el is HTMLElement {
+  return Boolean(el && typeof (el as HTMLElement).animate === 'function' && !prefersReducedMotion())
+}

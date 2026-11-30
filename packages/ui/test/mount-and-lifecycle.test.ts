@@ -2,6 +2,7 @@ import { fireEvent, waitFor, within } from '@testing-library/preact'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type MountedApp, mountApp } from '../src/index'
 import { createFakeServices, makeFakeScript } from '../src/testing/fake-services'
+import { setMockReducedMotion } from './setup'
 
 function createShadowHost() {
   const host = document.createElement('div')
@@ -110,12 +111,12 @@ describe('mountApp & page/popup lifecycle', () => {
     expect(shadow.querySelector('.usp-toast')).not.toBeNull()
     expect(shadow.querySelector('.usp-badge')).toBeNull()
 
-    // Leave resumes remaining ~2s
+    // Leave resumes remaining ~2s (+ 220ms collapse animation)
     fireEvent.mouseLeave(toast)
     await vi.advanceTimersByTimeAsync(1900)
     expect(shadow.querySelector('.usp-toast')).not.toBeNull()
 
-    await vi.advanceTimersByTimeAsync(200)
+    await vi.advanceTimersByTimeAsync(450)
     expect(shadow.querySelector('.usp-toast')).toBeNull()
     expect(shadow.querySelector('.usp-badge')).not.toBeNull()
   })
@@ -267,6 +268,7 @@ describe('mountApp & page/popup lifecycle', () => {
     expect(shadow.querySelector('.usp-toast')).not.toBeNull()
 
     fireEvent.click(scope.getByRole('button', { name: 'Dismiss' }))
+    await vi.advanceTimersByTimeAsync(260)
     expect(shadow.querySelector('.usp-toast')).toBeNull()
 
     const badge = shadow.querySelector('.usp-badge') as HTMLButtonElement
@@ -278,6 +280,75 @@ describe('mountApp & page/popup lifecycle', () => {
     expect(shadow.querySelector('[role="dialog"]')).not.toBeNull()
 
     mounted.toggle()
+    await vi.advanceTimersByTimeAsync(300)
+    expect(shadow.querySelector('[role="dialog"]')).toBeNull()
+  })
+
+  it('animates toast countdown bar and pauses/resumes WAAPI animation on hover and focus', async () => {
+    vi.useFakeTimers()
+    const { shadow } = createShadowHost()
+    const services = createFakeServices({
+      domain: 'github.com',
+      scripts: [makeFakeScript(0)],
+      initialSettings: { notify: { mode: 'toast', toastSeconds: 5 } },
+    })
+    await services.catalog.init()
+
+    const pauseSpy = vi.fn()
+    const playSpy = vi.fn()
+    const origAnimate = HTMLElement.prototype.animate
+    HTMLElement.prototype.animate = vi.fn(() => {
+      return {
+        pause: pauseSpy,
+        play: playSpy,
+        cancel: vi.fn(),
+        onfinish: null,
+        finished: Promise.resolve(),
+      } as unknown as Animation
+    })
+
+    try {
+      mounted = mountApp(shadow, services, { mode: 'page' })
+      const toast = shadow.querySelector('.usp-toast') as HTMLElement
+      expect(toast.querySelector('.usp-toast-timer-bar')).not.toBeNull()
+
+      fireEvent.mouseEnter(toast)
+      expect(pauseSpy).toHaveBeenCalled()
+
+      fireEvent.mouseLeave(toast)
+      expect(playSpy).toHaveBeenCalled()
+    } finally {
+      HTMLElement.prototype.animate = origAnimate
+    }
+  })
+
+  it('renders and transitions immediately without errors under prefers-reduced-motion: reduce', async () => {
+    vi.useFakeTimers()
+    setMockReducedMotion(true)
+    const { shadow } = createShadowHost()
+    const services = createFakeServices({
+      domain: 'github.com',
+      scripts: [makeFakeScript(0), makeFakeScript(1)],
+      initialSettings: { notify: { mode: 'toast', toastSeconds: 4 } },
+    })
+    await services.catalog.init()
+
+    mounted = mountApp(shadow, services, { mode: 'page' })
+    const scope = getAppScope(shadow)
+    expect(shadow.querySelector('.usp-toast')).not.toBeNull()
+
+    // Dismiss collapses immediately without waiting 220ms
+    fireEvent.click(scope.getByRole('button', { name: 'Dismiss' }))
+    expect(shadow.querySelector('.usp-toast')).toBeNull()
+    expect(shadow.querySelector('.usp-badge')).not.toBeNull()
+
+    // Open & close panel synchronously under reduced motion
+    mounted.open()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(shadow.querySelector('[role="dialog"]')).not.toBeNull()
+    expect(shadow.querySelector('.usp-row--enter')).toBeNull()
+
+    mounted.close()
     await vi.advanceTimersByTimeAsync(0)
     expect(shadow.querySelector('[role="dialog"]')).toBeNull()
   })

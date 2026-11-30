@@ -56,25 +56,34 @@ describe('script list, query, cards, pagination, and states', () => {
     const { app, scope } = mountPopup(services)
     mounted = app
 
-    fireEvent.click(scope.getByRole('button', { name: 'Install' }))
+    fireEvent.click(scope.getByRole('button', { name: /^Install GitHub Enhancer$/i }))
     expect(services.installedScripts).toHaveLength(1)
     expect(services.installedScripts[0]?.id).toBe(script.id)
 
-    fireEvent.click(scope.getByRole('link', { name: /GitHub Enhancer/i }))
+    // Expand row details by clicking the row (not links/buttons)
+    const row = scope.getByText('GitHub Enhancer').closest('.usp-card') as HTMLElement
+    const rowToggle = row.querySelector('.usp-row-toggle') as HTMLElement
+    fireEvent.click(row)
+    expect(rowToggle.getAttribute('aria-expanded')).toBe('true')
+
+    fireEvent.click(scope.getByRole('link', { name: 'Source page' }))
     expect(services.openedUrls).toContain('https://greasyfork.org/scripts/99')
 
     fireEvent.click(scope.getByRole('link', { name: 'alice' }))
     expect(services.openedUrls).toContain('https://greasyfork.org/users/42')
 
-    fireEvent.click(scope.getByRole('button', { name: /Details/i }))
     fireEvent.click(scope.getByRole('link', { name: 'Support' }))
     expect(services.openedUrls).toContain('https://greasyfork.org/scripts/99/feedback')
 
     fireEvent.click(scope.getByRole('link', { name: /View all on Greasy Fork/i }))
     expect(services.openedUrls.some((u) => u.includes('scripts/by-site/github.com'))).toBe(true)
 
+    // GitHub & Feedback links live in the Settings view footer
+    fireEvent.click(scope.getByRole('button', { name: /Settings/i }))
     fireEvent.click(scope.getByRole('link', { name: 'GitHub' }))
     expect(services.openedUrls).toContain('https://github.com/jae-jae/Userscript-Plus')
+    fireEvent.click(scope.getByRole('link', { name: 'Feedback' }))
+    expect(services.openedUrls).toContain('https://github.com/jae-jae/Userscript-Plus/issues')
   })
 
   it('filters via services.query with debounced search and supports "/" focus shortcut', async () => {
@@ -131,17 +140,20 @@ describe('script list, query, cards, pagination, and states', () => {
     const { app, scope } = mountPopup(services)
     mounted = app
 
-    const sortSelect = scope.getByRole('combobox', { name: /Sort by/i })
-    fireEvent.change(sortSelect, { target: { value: 'total' } })
+    // Sort by Total via column header (desc -> asc)
+    const totalCol = scope.getByRole('button', { name: /Total/i })
+    fireEvent.click(totalCol)
     expect(updateSpy).toHaveBeenCalledWith({
       sort: { key: 'total', dir: 'desc' },
     })
+    expect(totalCol.classList.contains('usp-col-sorted')).toBe(true)
+    expect(totalCol.classList.contains('usp-col-asc')).toBe(false)
 
-    const dirBtn = scope.getByRole('button', { name: /Sort descending/i })
-    fireEvent.click(dirBtn)
+    fireEvent.click(totalCol)
     expect(updateSpy).toHaveBeenCalledWith({
       sort: { key: 'total', dir: 'asc' },
     })
+    expect(totalCol.classList.contains('usp-col-asc')).toBe(true)
 
     // Open filters popover
     fireEvent.click(scope.getByRole('button', { name: /Filters/i }))
@@ -150,6 +162,13 @@ describe('script list, query, cards, pagination, and states', () => {
 
     fireEvent.click(scope.getByRole('button', { name: '10K' }))
     fireEvent.click(scope.getByRole('button', { name: '30 days' }))
+
+    // Select Relevance from "More sorting" -> no column header highlighted
+    fireEvent.click(scope.getByRole('button', { name: 'Relevance' }))
+    expect(updateSpy).toHaveBeenCalledWith({
+      sort: { key: 'relevance', dir: 'desc' },
+    })
+    expect(document.querySelectorAll('.usp-cols button.usp-col-sorted')).toHaveLength(0)
 
     await waitFor(() => {
       expect(scope.getByText('Chinese Helper')).not.toBeNull()
@@ -249,7 +268,7 @@ describe('script list, query, cards, pagination, and states', () => {
     })
   })
 
-  it('shows source chips when multiple sources are enabled, card More/Less & details, and degrades gracefully without IntersectionObserver or matchMedia', async () => {
+  it('shows source name in details when multiple sources are enabled, toggles one row at a time, and degrades gracefully without IntersectionObserver or matchMedia', async () => {
     const origIO = globalThis.IntersectionObserver
     const origMM = window.matchMedia
     // @ts-expect-error testing missing globals
@@ -259,7 +278,7 @@ describe('script list, query, cards, pagination, and states', () => {
 
     try {
       const longDesc =
-        'A very long userscript description that exceeds the two-line clamp threshold so the user can expand and collapse the full description text.'
+        'A very long userscript description that exceeds the two-line clamp threshold so the user can see the full description in the title tooltip.'
       const scripts = Array.from({ length: 45 }, (_, i) =>
         makeFakeScript(i, {
           sourceId: i % 2 === 0 ? 'greasyfork' : 'openuserjs',
@@ -283,14 +302,25 @@ describe('script list, query, cards, pagination, and states', () => {
       expect(scope.getAllByText('Greasy Fork').length).toBeGreaterThan(0)
       expect(scope.getAllByText('OpenUserJS').length).toBeGreaterThan(0)
 
-      // Expand description & details on first card
-      fireEvent.click(scope.getByRole('button', { name: 'More' }))
-      expect(scope.getByRole('button', { name: 'Less' })).not.toBeNull()
+      // Description keeps full text in title
+      expect(scope.getByText(longDesc).getAttribute('title')).toBe(longDesc)
 
-      const detailsBtns = scope.getAllByRole('button', { name: 'Details' })
-      expect(detailsBtns.length).toBeGreaterThan(0)
-      if (detailsBtns[0]) fireEvent.click(detailsBtns[0])
-      expect(scope.getByText('15.0 KB')).not.toBeNull()
+      // Toggle details via row click & keyboard toggle; only one row open at a time
+      const cards = host.querySelectorAll('.usp-card')
+      const firstRow = cards[0] as HTMLElement
+      const secondRow = cards[1] as HTMLElement
+      const firstToggle = firstRow.querySelector('.usp-row-toggle') as HTMLButtonElement
+      const secondToggle = secondRow.querySelector('.usp-row-toggle') as HTMLButtonElement
+
+      fireEvent.click(firstRow)
+      expect(firstToggle.getAttribute('aria-expanded')).toBe('true')
+      expect(firstRow.classList.contains('usp-card--open')).toBe(true)
+      expect(scope.getAllByText(/15\.0 KB/).length).toBeGreaterThan(0)
+
+      // Activating second row's toggle opens it and closes first row
+      fireEvent.click(secondToggle)
+      expect(firstToggle.getAttribute('aria-expanded')).toBe('false')
+      expect(secondToggle.getAttribute('aria-expanded')).toBe('true')
 
       // Fallback Load more button works when IntersectionObserver is absent
       expect(host.querySelectorAll('.usp-card')).toHaveLength(40)
@@ -300,5 +330,83 @@ describe('script list, query, cards, pagination, and states', () => {
       globalThis.IntersectionObserver = origIO
       window.matchMedia = origMM
     }
+  })
+
+  it('transitions install button through idle -> busy -> done -> idle with fake timers', async () => {
+    vi.useFakeTimers()
+    const script = makeFakeScript(0, { name: 'Timer Script' })
+    const services = createFakeServices({ scripts: [script] })
+    await services.catalog.init()
+
+    const { app, scope } = mountPopup(services)
+    mounted = app
+
+    const btn = scope.getByRole('button', { name: /^Install Timer Script$/i }) as HTMLButtonElement
+    expect(btn.classList.contains('usp-get--busy')).toBe(false)
+    expect(btn.classList.contains('usp-get--done')).toBe(false)
+    expect(btn.textContent).toContain('Install')
+
+    fireEvent.click(btn)
+    expect(services.installedScripts).toHaveLength(1)
+    expect(btn.classList.contains('usp-get--busy')).toBe(true)
+    expect(btn.textContent).toContain('Opening…')
+
+    await vi.advanceTimersByTimeAsync(600)
+    expect(btn.classList.contains('usp-get--busy')).toBe(false)
+    expect(btn.classList.contains('usp-get--done')).toBe(true)
+    expect(btn.textContent).toContain('Opened')
+
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(btn.classList.contains('usp-get--done')).toBe(false)
+    expect(btn.textContent).toContain('Install')
+  })
+
+  it('renders narrow layout (< 640px) with meta line and no column header', async () => {
+    const origWidth = window.innerWidth
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 390 })
+
+    try {
+      const script = makeFakeScript(0, {
+        name: 'Mobile Script',
+        dailyInstalls: 65,
+        totalInstalls: 140000,
+        ratings: { good: 99, ok: 0, bad: 1 },
+      })
+      const services = createFakeServices({ scripts: [script] })
+      await services.catalog.init()
+
+      const { host, app, scope } = mountPopup(services)
+      mounted = app
+
+      expect(host.querySelector('.usp-cols')).toBeNull()
+      expect(host.querySelector('.usp-panel')?.getAttribute('data-narrow')).toBe('true')
+      expect(scope.getByRole('combobox', { name: /Sort by/i })).not.toBeNull()
+
+      const metaLine = host.querySelector('.usp-row-pm') as HTMLElement
+      expect(metaLine).not.toBeNull()
+      expect(metaLine.textContent).toContain('65/day')
+      expect(metaLine.textContent).toContain('140K')
+      expect(metaLine.textContent).toContain('99%')
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: origWidth })
+    }
+  })
+
+  it('does not highlight any column header when search is active and sort is relevance', async () => {
+    vi.useFakeTimers()
+    const services = createFakeServices({
+      scripts: [makeFakeScript(0, { name: 'Alpha Script' }), makeFakeScript(1, { name: 'Beta Script' })],
+      initialSettings: { sort: { key: 'relevance', dir: 'desc' } },
+    })
+    await services.catalog.init()
+
+    const { host, app, scope } = mountPopup(services)
+    mounted = app
+
+    const searchInput = scope.getByRole('searchbox', { name: /Search scripts/i })
+    fireEvent.input(searchInput, { target: { value: 'Alpha' } })
+    await vi.advanceTimersByTimeAsync(160)
+
+    expect(host.querySelectorAll('.usp-cols button.usp-col-sorted')).toHaveLength(0)
   })
 })
