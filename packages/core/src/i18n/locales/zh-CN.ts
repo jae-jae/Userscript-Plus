@@ -17,9 +17,15 @@ const messages: Partial<Messages> = {
   'panel.settings': '设置',
   'panel.close': '关闭面板',
 
-  'panel.search.placeholder': '搜索脚本… (/)',
+  'panel.search.placeholder': '搜索名称、描述、作者',
   'panel.search.label': '搜索脚本',
   'panel.search.clear': '清除搜索',
+
+  'panel.col.script': '脚本',
+  'panel.col.daily': '日装',
+  'panel.col.total': '总装',
+  'panel.col.rating': '好评',
+  'panel.col.updated': '更新',
 
   'panel.sort.label': '排序方式',
   'panel.sort.relevance': '相关度',
@@ -34,6 +40,7 @@ const messages: Partial<Messages> = {
 
   'panel.filters.button': '筛选',
   'panel.filters.title': '筛选脚本',
+  'panel.filters.moreSorting': '更多排序',
   'panel.filters.language': '脚本语言',
   'panel.filters.languageEmpty': '已加载脚本中无语言标签',
   'panel.filters.minInstalls': '最低安装量',
@@ -65,9 +72,10 @@ const messages: Partial<Messages> = {
   'panel.error.fallback': '所有已启用的脚本源均未响应。',
 
   'card.install': '安装',
-
-  'card.installUnsafe': '安装已禁用：安装链接不安全',
   'card.installAria': '安装 {name}',
+  'card.installUnsafe': '安装已禁用：安装链接不安全',
+  'card.opening': '打开中…',
+  'card.opened': '已打开',
   'card.more': '展开',
   'card.less': '收起',
   'card.version': 'v{version}',
@@ -76,7 +84,10 @@ const messages: Partial<Messages> = {
   'card.totalInstalls': '{count} 次安装',
   'card.totalInstallsTitle': '总安装 {count} 次',
   'card.ratingsTitle': '评分：{good} 好评 / {ok} 一般 / {bad} 差评',
+  'card.noRatings': '暂无评分',
   'card.updated': '更新于 {relative}',
+  'card.updatedDate': '更新于 {date}',
+  'card.narrowMeta': '{daily} · {total} · {rating} · {updated}',
   'card.details': '详情',
   'card.created': '创建于',
   'card.codeSize': '大小',
@@ -84,6 +95,8 @@ const messages: Partial<Messages> = {
   'card.sourcePage': '源页面',
   'card.unknownAuthor': '未知作者',
 
+  'footer.loadedScroll': '已加载 {loaded} / {total} · 滚动加载更多',
+  'footer.loadedAll': '已加载 {count} 个',
   'footer.viewAllOn': '在 {source} 查看全部',
   'footer.hideOnSite': '在此网站隐藏',
   'footer.unhideOnSite': '在此网站显示',
