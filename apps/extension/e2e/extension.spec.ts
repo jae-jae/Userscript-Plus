@@ -76,7 +76,7 @@ test.describe('Userscript+ MV3 extension E2E', () => {
           })
         })
 
-        await context.route('https://greasyfork.org/scripts/by-site.json*', async (route) => {
+        await context.route('https://api.greasyfork.org/scripts/by-site.json*', async (route) => {
           await route.fulfill({
             status: 200,
             contentType: 'application/json; charset=utf-8',

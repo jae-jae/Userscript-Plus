@@ -317,7 +317,7 @@ describe('count()', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-11-29T12:00:00.000Z'))
 
-    const countUrl = 'https://greasyfork.org/scripts/by-site.json'
+    const countUrl = 'https://api.greasyfork.org/scripts/by-site.json'
     const { client, requests } = createFakeHttp({ [countUrl]: bySiteSubset })
     const cache = createMemoryStore()
     const ctx = createContext(client, cache)
@@ -344,7 +344,7 @@ describe('count()', () => {
     vi.setSystemTime(start)
 
     let version = 1
-    const countUrl = 'https://greasyfork.org/scripts/by-site.json'
+    const countUrl = 'https://api.greasyfork.org/scripts/by-site.json'
     const { client, requests } = createFakeHttp({
       [countUrl]: () => ({ 'github.com': version === 1 ? 100 : 200 }),
     })
@@ -371,7 +371,7 @@ describe('count()', () => {
     const now = new Date('2026-11-29T12:00:00.000Z').getTime()
     vi.setSystemTime(now)
 
-    const countUrl = 'https://greasyfork.org/scripts/by-site.json'
+    const countUrl = 'https://api.greasyfork.org/scripts/by-site.json'
     const { client } = createFakeHttp({
       [countUrl]: () => {
         throw new HttpError('Network down', countUrl, 0)
@@ -394,7 +394,7 @@ describe('count()', () => {
   })
 
   it('throws HttpError if countUrl returns non-object JSON without cache', async () => {
-    const countUrl = 'https://greasyfork.org/scripts/by-site.json'
+    const countUrl = 'https://api.greasyfork.org/scripts/by-site.json'
     const { client } = createFakeHttp({ [countUrl]: ['not', 'an', 'object'] })
 
     const err = await greasyfork
