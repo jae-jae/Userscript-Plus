@@ -6,10 +6,6 @@ const messages: Partial<Messages> = {
   'app.tagline': '現在のサイト向けユーザースクリプト',
 
   'toast.scriptsForSite_other': '{domain} 向けのスクリプトが {formattedCount} 件あります',
-  'toast.view': '表示',
-  'toast.dismiss': '閉じる',
-
-  'badge.tooltip_other': 'Userscript+ — {domain} 向けスクリプト {formattedCount} 件',
 
   'panel.ariaLabel': '{domain} の Userscript+ スクリプト',
   'panel.total_other': '{formattedCount} 件',
@@ -112,11 +108,11 @@ const messages: Partial<Messages> = {
   'settings.theme.dark': 'ダーク',
   'settings.language': '言語',
   'settings.language.auto': '自動（ブラウザー）',
-  'settings.notify.mode': '通知モード',
-  'settings.notify.toast': 'トースト',
-  'settings.notify.badge': 'バッジのみ',
-  'settings.notify.silent': 'サイレント',
-  'settings.notify.toastSeconds': 'トースト表示時間（秒）',
+  'settings.notify.mode': 'ページ読み込み時',
+  'settings.notify.toast': 'カウントダウン後に非表示',
+  'settings.notify.badge': 'リングを常時表示',
+  'settings.notify.silent': '表示しない（メニューから開く）',
+  'settings.notify.toastSeconds': 'カウントダウン（秒）',
   'settings.badge.corner': 'バッジの位置',
   'settings.badge.corner.tl': '左上',
   'settings.badge.corner.tr': '右上',

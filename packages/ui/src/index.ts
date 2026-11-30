@@ -15,8 +15,8 @@ import { createSystemThemeTracker } from './utils/theme'
 
 export interface MountOptions {
   /**
-   * page: floating UI inside a web page (toast -> corner badge -> panel), honoring settings.notify.
-   * popup: the panel fills the container (extension toolbar popup); no toast or badge.
+   * page: floating UI inside a web page (countdown ring -> panel), honoring settings.notify.
+   * popup: the panel fills the container (extension toolbar popup); no countdown ring.
    */
   mode: 'page' | 'popup'
   /** Page mode: open the panel right away (e.g. from a menu command). */

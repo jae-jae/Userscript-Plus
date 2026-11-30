@@ -303,7 +303,7 @@ describe('closed shadow root and review fixes', () => {
     expect(services.openedUrls).toHaveLength(0)
   })
 
-  it('uses pointer capture on badge drag and does not swallow the next click when drag ends outside without click', async () => {
+  it('uses pointer capture on ring drag and does not swallow the next click when drag ends outside without click', async () => {
     vi.useFakeTimers()
     const { shadow } = createClosedShadowHost()
     const services = createFakeServices({
@@ -316,14 +316,14 @@ describe('closed shadow root and review fixes', () => {
     await services.catalog.init()
 
     mounted = mountApp(shadow, services, { mode: 'page' })
-    const badge = shadow.querySelector('.usp-badge') as HTMLButtonElement
+    const ring = shadow.querySelector('.usp-ring') as HTMLButtonElement
     const setCaptureSpy = vi.fn()
     const releaseCaptureSpy = vi.fn()
-    badge.setPointerCapture = setCaptureSpy
-    badge.releasePointerCapture = releaseCaptureSpy
+    ring.setPointerCapture = setCaptureSpy
+    ring.releasePointerCapture = releaseCaptureSpy
 
-    // Drag badge and release outside (no click event fires after pointerup)
-    fireEvent.pointerDown(badge, { clientY: 500, button: 0, pointerType: 'mouse', pointerId: 7 })
+    // Drag ring and release outside (no click event fires after pointerup)
+    fireEvent.pointerDown(ring, { clientY: 500, button: 0, pointerType: 'mouse', pointerId: 7 })
     fireEvent.pointerMove(window, { clientY: 420, pointerId: 7 })
     expect(setCaptureSpy).toHaveBeenCalledWith(7)
 
@@ -335,7 +335,7 @@ describe('closed shadow root and review fixes', () => {
     await vi.advanceTimersByTimeAsync(0)
 
     // Subsequent click opens the panel normally
-    fireEvent.click(badge)
+    fireEvent.click(ring)
     expect(shadow.querySelector('[role="dialog"]')).not.toBeNull()
   })
 })

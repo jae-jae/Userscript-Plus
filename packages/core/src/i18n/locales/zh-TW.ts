@@ -6,10 +6,6 @@ const messages: Partial<Messages> = {
   'app.tagline': '適用於目前網站的使用者腳本',
 
   'toast.scriptsForSite_other': '{domain} 有 {formattedCount} 個可用腳本',
-  'toast.view': '檢視',
-  'toast.dismiss': '關閉',
-
-  'badge.tooltip_other': 'Userscript+ — {domain} 有 {formattedCount} 個腳本',
 
   'panel.ariaLabel': '{domain} 的 Userscript+ 腳本',
   'panel.total_other': '{formattedCount} 個腳本',
@@ -112,11 +108,11 @@ const messages: Partial<Messages> = {
   'settings.theme.dark': '深色',
   'settings.language': '語言',
   'settings.language.auto': '自動（瀏覽器）',
-  'settings.notify.mode': '通知模式',
-  'settings.notify.toast': '提示列',
-  'settings.notify.badge': '僅顯示角標',
-  'settings.notify.silent': '靜默',
-  'settings.notify.toastSeconds': '提示列顯示秒數',
+  'settings.notify.mode': '開啟網頁時',
+  'settings.notify.toast': '圓環倒數計時後隱藏',
+  'settings.notify.badge': '圓環常駐',
+  'settings.notify.silent': '不顯示（從選單開啟）',
+  'settings.notify.toastSeconds': '倒數計時（秒）',
   'settings.badge.corner': '角標位置',
   'settings.badge.corner.tl': '左上角',
   'settings.badge.corner.tr': '右上角',

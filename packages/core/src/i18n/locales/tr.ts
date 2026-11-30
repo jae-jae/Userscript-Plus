@@ -7,11 +7,6 @@ const messages: Partial<Messages> = {
 
   'toast.scriptsForSite_one': '{domain} için {formattedCount} betik',
   'toast.scriptsForSite_other': '{domain} için {formattedCount} betik',
-  'toast.view': 'Görüntüle',
-  'toast.dismiss': 'Kapat',
-
-  'badge.tooltip_one': 'Userscript+ — {domain} için {formattedCount} betik',
-  'badge.tooltip_other': 'Userscript+ — {domain} için {formattedCount} betik',
 
   'panel.ariaLabel': '{domain} için Userscript+ betikleri',
   'panel.total_one': '{formattedCount} betik',
@@ -115,11 +110,11 @@ const messages: Partial<Messages> = {
   'settings.theme.dark': 'Koyu',
   'settings.language': 'Dil',
   'settings.language.auto': 'Otomatik (tarayıcı)',
-  'settings.notify.mode': 'Bildirim modu',
-  'settings.notify.toast': 'Bildirim çubuğu',
-  'settings.notify.badge': 'Yalnızca rozet',
-  'settings.notify.silent': 'Sessiz',
-  'settings.notify.toastSeconds': 'Bildirim süresi (saniye)',
+  'settings.notify.mode': 'Sayfa yüklendiğinde',
+  'settings.notify.toast': 'Geri sayım halkası, sonra gizle',
+  'settings.notify.badge': 'Halkayı görünür tut',
+  'settings.notify.silent': 'Hiçbir şey gösterme (menüden aç)',
+  'settings.notify.toastSeconds': 'Geri sayım (saniye)',
   'settings.badge.corner': 'Rozet köşesi',
   'settings.badge.corner.tl': 'Sol üst',
   'settings.badge.corner.tr': 'Sağ üst',

@@ -9,11 +9,6 @@ export const en = {
 
   'toast.scriptsForSite_one': '{formattedCount} script for {domain}',
   'toast.scriptsForSite_other': '{formattedCount} scripts for {domain}',
-  'toast.view': 'View',
-  'toast.dismiss': 'Dismiss',
-
-  'badge.tooltip_one': 'Userscript+ — {formattedCount} script for {domain}',
-  'badge.tooltip_other': 'Userscript+ — {formattedCount} scripts for {domain}',
 
   'panel.ariaLabel': 'Userscript+ scripts for {domain}',
   'panel.total_one': '{formattedCount} script',
@@ -117,11 +112,11 @@ export const en = {
   'settings.theme.dark': 'Dark',
   'settings.language': 'Language',
   'settings.language.auto': 'Auto (browser)',
-  'settings.notify.mode': 'Notification mode',
-  'settings.notify.toast': 'Toast',
-  'settings.notify.badge': 'Badge only',
-  'settings.notify.silent': 'Silent',
-  'settings.notify.toastSeconds': 'Toast duration (seconds)',
+  'settings.notify.mode': 'On page load',
+  'settings.notify.toast': 'Countdown ring, then hide',
+  'settings.notify.badge': 'Keep the ring visible',
+  'settings.notify.silent': 'Show nothing (open from the menu)',
+  'settings.notify.toastSeconds': 'Countdown (seconds)',
   'settings.badge.corner': 'Badge corner',
   'settings.badge.corner.tl': 'Top left',
   'settings.badge.corner.tr': 'Top right',

@@ -111,6 +111,6 @@ export function prefersReducedMotion(): boolean {
   }
 }
 
-export function canAnimateElement(el: Element | null | undefined): el is HTMLElement {
-  return Boolean(el && typeof (el as HTMLElement).animate === 'function' && !prefersReducedMotion())
+export function canAnimateElement(el: Element | null | undefined): el is HTMLElement | SVGElement {
+  return Boolean(el && typeof (el as Element).animate === 'function' && !prefersReducedMotion())
 }
