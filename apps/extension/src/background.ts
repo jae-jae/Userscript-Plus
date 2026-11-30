@@ -25,10 +25,21 @@ export interface BackgroundDeps {
   tabs?: Pick<typeof browser.tabs, 'create'>
 }
 
-export function formatBadgeText(total: number): string {
+export function formatBadgeText(total: number, exact = true): string {
   if (!Number.isFinite(total) || total <= 0) return ''
   const count = Math.floor(total)
   if (count <= 0) return ''
+
+  if (!exact) {
+    if (count < 1000) return `${count}+`
+    if (count < 1_000_000) {
+      const thousands = Math.floor(count / 1000)
+      return thousands >= 100 ? '99K+' : `${thousands}K+`
+    }
+    const millions = Math.floor(count / 1_000_000)
+    return millions >= 100 ? '99M+' : `${millions}M+`
+  }
+
   if (count < 100) return String(count)
   if (count < 1000) return '99+'
   if (count < 1_000_000) {
@@ -116,7 +127,7 @@ export async function handleRuntimeMessage(
         return { ok: true }
       }
       const actionApi = deps.action ?? browser.action
-      const text = formatBadgeText(request.total)
+      const text = formatBadgeText(request.total, request.totalExact !== false)
       await actionApi.setBadgeText({ tabId, text })
       if (text) {
         await actionApi.setBadgeBackgroundColor({ tabId, color: BADGE_BG_COLOR })

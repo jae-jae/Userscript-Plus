@@ -99,7 +99,7 @@ export default defineConfig(({ mode }) => {
           match: ['*://*/*'],
           require: [tldtsRequireUrl],
           noframes: true,
-          'run-at': 'document-idle',
+          'run-at': 'document-start',
           downloadURL: RELEASE_URL,
           updateURL: RELEASE_URL,
           connect: connectHosts,

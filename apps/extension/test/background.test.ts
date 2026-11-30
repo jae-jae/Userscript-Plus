@@ -45,6 +45,38 @@ describe('formatBadgeText', () => {
     expect(formatBadgeText(1_000_000)).toBe('1M')
     expect(formatBadgeText(1_300_000)).toBe('1.3M')
   })
+
+  it('formats estimate counts with + and keeps length <= 4 characters', () => {
+    expect(formatBadgeText(0, false)).toBe('')
+    expect(formatBadgeText(-5, false)).toBe('')
+    expect(formatBadgeText(Number.NaN, false)).toBe('')
+
+    const cases: Array<[number, string]> = [
+      [1, '1+'],
+      [7, '7+'],
+      [99, '99+'],
+      [100, '100+'],
+      [450, '450+'],
+      [999, '999+'],
+      [1000, '1K+'],
+      [1300, '1K+'],
+      [9999, '9K+'],
+      [10_000, '10K+'],
+      [99_999, '99K+'],
+      [100_000, '99K+'],
+      [250_000, '99K+'],
+      [1_000_000, '1M+'],
+      [1_300_000, '1M+'],
+      [12_000_000, '12M+'],
+      [150_000_000, '99M+'],
+    ]
+
+    for (const [value, expected] of cases) {
+      const text = formatBadgeText(value, false)
+      expect(text).toBe(expected)
+      expect(text.length).toBeLessThanOrEqual(4)
+    }
+  })
 })
 
 describe('isAllowedConnectUrl', () => {
@@ -147,6 +179,8 @@ describe('isRuntimeRequest', () => {
     expect(isRuntimeRequest({ type: 'tabs:open', url: 'https://greasyfork.org', active: false })).toBe(true)
     expect(isRuntimeRequest({ type: 'badge:set', total: 0 })).toBe(true)
     expect(isRuntimeRequest({ type: 'badge:set', total: 42 })).toBe(true)
+    expect(isRuntimeRequest({ type: 'badge:set', total: 100, totalExact: false })).toBe(true)
+    expect(isRuntimeRequest({ type: 'badge:set', total: 1300, totalExact: true })).toBe(true)
   })
 
   it('rejects malformed payloads and invalid field types', () => {
@@ -162,6 +196,7 @@ describe('isRuntimeRequest', () => {
     expect(isRuntimeRequest({ type: 'badge:set', total: Number.NaN })).toBe(false)
     expect(isRuntimeRequest({ type: 'badge:set', total: Number.POSITIVE_INFINITY })).toBe(false)
     expect(isRuntimeRequest({ type: 'badge:set', total: '10' })).toBe(false)
+    expect(isRuntimeRequest({ type: 'badge:set', total: 100, totalExact: 'false' })).toBe(false)
   })
 })
 
@@ -251,6 +286,18 @@ describe('handleRuntimeMessage & background listeners', () => {
     expect(setBadgeText).toHaveBeenCalledWith({ tabId: 42, text: '1.3K' })
     expect(setBadgeBackgroundColor).toHaveBeenCalledWith({ tabId: 42, color: '#2563eb' })
     expect(setBadgeTextColor).toHaveBeenCalledWith({ tabId: 42, color: '#ffffff' })
+
+    setBadgeText.mockClear()
+    await handleRuntimeMessage({ type: 'badge:set', total: 100, totalExact: false }, sender, {
+      action: { setBadgeText, setBadgeBackgroundColor, setBadgeTextColor },
+    })
+    expect(setBadgeText).toHaveBeenCalledWith({ tabId: 42, text: '100+' })
+
+    setBadgeText.mockClear()
+    await handleRuntimeMessage({ type: 'badge:set', total: 1300, totalExact: false }, sender, {
+      action: { setBadgeText, setBadgeBackgroundColor, setBadgeTextColor },
+    })
+    expect(setBadgeText).toHaveBeenCalledWith({ tabId: 42, text: '1K+' })
 
     setBadgeText.mockClear()
     await handleRuntimeMessage({ type: 'badge:set', total: 0 }, sender, {
