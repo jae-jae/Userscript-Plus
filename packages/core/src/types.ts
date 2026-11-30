@@ -210,6 +210,12 @@ export interface CatalogState {
   items: UserScript[]
   /** Sum of known totals across enabled sources; null until known. */
   total: number | null
+  /**
+   * false while `total` is a lower bound: some source has more pages and its exact count has not
+   * arrived yet (the UI shows e.g. "100+"). true or absent once every enabled source's total is
+   * exact. The catalog updates `total` and this flag when the count arrives after `init()` resolved.
+   */
+  totalExact?: boolean
   hasMore: boolean
   loadingMore: boolean
   /** Set when every enabled source failed. Per-source errors live in `sources`. */
@@ -219,7 +225,11 @@ export interface CatalogState {
 
 export interface Catalog {
   readonly state: ReadonlySignal<CatalogState>
-  /** Load page 1 of every enabled source (cache first) and the total. Idempotent. */
+  /**
+   * Load page 1 of every enabled source (cache first). Resolves as soon as page 1 of every source has
+   * settled; exact totals that need a separate count request may arrive later (see `totalExact`).
+   * Idempotent.
+   */
   init(): Promise<void>
   /** Load the next page of every source that has more. No-op while loading. */
   loadMore(): Promise<void>
