@@ -2,7 +2,8 @@ import { type Signal, useSignal } from '@preact/signals'
 import type { AppServices } from '@usp/core'
 import type { JSX } from 'preact'
 import { useLayoutEffect, useRef } from 'preact/hooks'
-import { canAnimateElement, isSafeHttpUrl, isSourceEnabled } from '../utils/format'
+import { canAnimateElement, formatCatalogTotal, isSafeHttpUrl, isSourceEnabled } from '../utils/format'
+import { AnimatedCount } from './AnimatedCount'
 import { ArrowUpRightIcon, CloseIcon, EyeOffIcon, LogoIcon, RefreshIcon, SettingsIcon } from './Icons'
 import { PAGE_SLICE, ScriptList } from './ScriptList'
 import { SettingsView } from './SettingsView'
@@ -350,10 +351,10 @@ export function Panel({
             class="usp-header-total usp-mono"
             title={i18n.t('panel.total', {
               count: totalCount,
-              formattedCount: i18n.formatNumber(totalCount),
+              formattedCount: formatCatalogTotal(totalCount, catalogState.totalExact, i18n),
             })}
           >
-            {i18n.formatNumber(totalCount)}
+            <AnimatedCount value={formatCatalogTotal(totalCount, catalogState.totalExact, i18n)} />
           </span>
         )}
 
@@ -487,7 +488,11 @@ export function Panel({
                   <span>
                     {i18n.t('panel.partialMatches', {
                       loaded: i18n.formatNumber(catalogState.items.length),
-                      total: i18n.formatNumber(catalogState.total ?? catalogState.items.length),
+                      total: formatCatalogTotal(
+                        catalogState.total ?? catalogState.items.length,
+                        catalogState.totalExact,
+                        i18n,
+                      ),
                     })}
                   </span>
                   <button
@@ -512,7 +517,11 @@ export function Panel({
                         <span>
                           {i18n.t('footer.loadedScroll', {
                             loaded: i18n.formatNumber(shownCount),
-                            total: i18n.formatNumber(totalCount ?? results.length),
+                            total: formatCatalogTotal(
+                              totalCount ?? results.length,
+                              catalogState.totalExact,
+                              i18n,
+                            ),
                           })}
                         </span>
                         {!hasIntersectionObserver && canLoadMoreFromSentinel && (

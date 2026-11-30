@@ -7,6 +7,7 @@ const messages: Partial<Messages> = {
 
   'toast.scriptsForSite_one': '{domain} için {formattedCount} betik',
   'toast.scriptsForSite_other': '{domain} için {formattedCount} betik',
+  'count.atLeast': '{count}+',
 
   'panel.ariaLabel': '{domain} için Userscript+ betikleri',
   'panel.total_one': '{formattedCount} betik',

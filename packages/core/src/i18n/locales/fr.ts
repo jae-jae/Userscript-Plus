@@ -11,6 +11,7 @@ const rawMessages: Partial<Messages> & PluralMessages<'many'> = {
   'toast.scriptsForSite_one': '{formattedCount} script pour {domain}',
   'toast.scriptsForSite_many': '{formattedCount} de scripts pour {domain}',
   'toast.scriptsForSite_other': '{formattedCount} scripts pour {domain}',
+  'count.atLeast': '{count}+',
 
   'panel.ariaLabel': 'Scripts Userscript+ pour {domain}',
   'panel.total_one': '{formattedCount} script',

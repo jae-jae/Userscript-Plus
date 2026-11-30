@@ -2,7 +2,13 @@ import { useSignal } from '@preact/signals'
 import type { AppServices } from '@usp/core'
 import type { JSX, RefObject } from 'preact'
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks'
-import { canAnimateElement, clampBadgeOffsetY, formatInstalls, getCornerPositionStyle } from '../utils/format'
+import {
+  canAnimateElement,
+  clampBadgeOffsetY,
+  formatCatalogTotal,
+  getCornerPositionStyle,
+} from '../utils/format'
+import { AnimatedCount } from './AnimatedCount'
 
 interface CountdownRingProps {
   services: AppServices
@@ -38,8 +44,8 @@ export function CountdownRing({ services, ringRef, onOpen, onDismiss }: Countdow
   const { i18n } = services
 
   const count = catalogState.total ?? catalogState.items.length
-  const compactCount = formatInstalls(count, i18n)
-  const formattedCount = i18n.formatNumber(count)
+  const compactCount = formatCatalogTotal(count, catalogState.totalExact, i18n, { compact: true })
+  const formattedCount = formatCatalogTotal(count, catalogState.totalExact, i18n)
   const tooltip = i18n.t('toast.scriptsForSite', {
     count,
     formattedCount,
@@ -182,6 +188,10 @@ export function CountdownRing({ services, ringRef, onOpen, onDismiss }: Countdow
     return () => ro.disconnect()
   }, [isPill, compactCount])
 
+  const strokeTotalRef = useRef(strokeTotal)
+  strokeTotalRef.current = strokeTotal
+  const animStrokeTotalRef = useRef<number | null>(null)
+
   useLayoutEffect(() => {
     exitingRef.current = false
     remainingRef.current = durationMs
@@ -193,19 +203,25 @@ export function CountdownRing({ services, ringRef, onOpen, onDismiss }: Countdow
 
     ringAnimRef.current?.cancel()
     ringAnimRef.current = null
+    animStrokeTotalRef.current = null
 
     if (isPersistent) {
       return
     }
 
     const progressEl = progressRef.current
+    const initialStrokeTotal = strokeTotalRef.current
     if (canAnimateElement(progressEl)) {
-      ringAnimRef.current = progressEl.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: strokeTotal }], {
-        duration: durationMs,
-        easing: 'linear',
-        fill: 'forwards',
-      })
+      ringAnimRef.current = progressEl.animate(
+        [{ strokeDashoffset: 0 }, { strokeDashoffset: initialStrokeTotal }],
+        {
+          duration: durationMs,
+          easing: 'linear',
+          fill: 'forwards',
+        },
+      )
       ringAnimRef.current.finished?.catch(() => {})
+      animStrokeTotalRef.current = initialStrokeTotal
       if (hoveredRef.current || focusedRef.current || draggingRef.current) {
         ringAnimRef.current.pause()
       }
@@ -221,8 +237,48 @@ export function CountdownRing({ services, ringRef, onOpen, onDismiss }: Countdow
       }
       ringAnimRef.current?.cancel()
       ringAnimRef.current = null
+      animStrokeTotalRef.current = null
     }
-  }, [durationMs, isPersistent, strokeTotal])
+  }, [durationMs, isPersistent])
+
+  // Re-bind SVG progress keyframes if pill geometry changes without restarting or pausing the countdown.
+  useLayoutEffect(() => {
+    if (isPersistent || exitingRef.current) return
+    if (animStrokeTotalRef.current === strokeTotal) return
+    const progressEl = progressRef.current
+    if (!canAnimateElement(progressEl)) return
+
+    const prevAnim = ringAnimRef.current
+    let elapsedMs: number
+    if (prevAnim && typeof prevAnim.currentTime === 'number') {
+      elapsedMs = prevAnim.currentTime
+    } else if (countdownTimerRef.current !== null) {
+      elapsedMs = durationMs - Math.max(0, remainingRef.current - (Date.now() - startedAtRef.current))
+    } else {
+      elapsedMs = durationMs - remainingRef.current
+    }
+    elapsedMs = Math.max(0, Math.min(durationMs, elapsedMs))
+
+    prevAnim?.cancel()
+    const nextAnim = progressEl.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: strokeTotal }], {
+      duration: durationMs,
+      easing: 'linear',
+      fill: 'forwards',
+    })
+    nextAnim.finished?.catch(() => {})
+    if ('currentTime' in nextAnim) {
+      try {
+        nextAnim.currentTime = elapsedMs
+      } catch {
+        // Ignore readonly currentTime in limited environments
+      }
+    }
+    if (hoveredRef.current || focusedRef.current || draggingRef.current) {
+      nextAnim.pause()
+    }
+    ringAnimRef.current = nextAnim
+    animStrokeTotalRef.current = strokeTotal
+  }, [strokeTotal, isPersistent, durationMs])
 
   useEffect(() => {
     return () => {
@@ -450,7 +506,7 @@ export function CountdownRing({ services, ringRef, onOpen, onDismiss }: Countdow
         )}
       </svg>
       <span class="usp-ring-count usp-mono" data-size={sizeAttr}>
-        {compactCount}
+        <AnimatedCount value={compactCount} />
       </span>
     </button>
   )

@@ -254,6 +254,9 @@
 .usp-ring-count {
   position: relative;
   z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-weight: 600;
   line-height: 1;
   font-size: 12px;
@@ -416,8 +419,34 @@
 }
 
 .usp-header-total {
+  display: inline-flex;
+  align-items: center;
   color: var(--usp-text-3);
   flex: none;
+}
+
+.usp-count-swap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  line-height: 1.15;
+  vertical-align: middle;
+}
+
+.usp-count-item {
+  grid-area: 1 / 1;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.usp-count-out {
+  pointer-events: none;
+  animation: usp-count-out var(--usp-t2) var(--usp-ease) both;
+}
+
+.usp-count-in {
+  animation: usp-count-in var(--usp-t2) var(--usp-ease) both;
 }
 
 .usp-header-spacer {
@@ -1639,6 +1668,28 @@
   from {
     opacity: 0;
     transform: translateY(8px);
+  }
+}
+
+@keyframes usp-count-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-75%);
+  }
+}
+
+@keyframes usp-count-in {
+  from {
+    opacity: 0;
+    transform: translateY(75%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

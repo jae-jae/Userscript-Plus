@@ -3,7 +3,7 @@ import { type MountedApp, mountApp } from '../src/index'
 import { createFakeServices } from '../src/testing/fake-services'
 import { generateRealisticScripts } from './mock-data'
 
-const scripts = generateRealisticScripts(250)
+const scripts = generateRealisticScripts(450)
 const logEl = document.getElementById('action-log') as HTMLPreElement
 const controlsEl = document.getElementById('controls') as HTMLDivElement
 const popupHostWrapper = document.getElementById('popup-container') as HTMLDivElement
@@ -19,7 +19,7 @@ const services = createFakeServices({
   host: 'gist.github.com',
   domain: 'github.com',
   scripts,
-  pageSize: 30,
+  pageSize: 50,
   sources: [
     { id: 'greasyfork', name: 'Greasy Fork', nsfw: false, defaultEnabled: true },
     { id: 'openuserjs', name: 'OpenUserJS', nsfw: false, defaultEnabled: true },
@@ -144,6 +144,34 @@ controlsEl.appendChild(
       void services.catalog.reload()
     },
   ),
+)
+
+controlsEl.appendChild(
+  makeSelect<string>(
+    'Exact Total',
+    ['immediate', 'delay-1500ms', 'delay-3000ms', 'pending-manual'],
+    'immediate',
+    (val) => {
+      if (val === 'immediate') {
+        services.setExactTotalDelayMs(0)
+      } else if (val === 'delay-1500ms') {
+        services.setExactTotalDelayMs(1500)
+      } else if (val === 'delay-3000ms') {
+        services.setExactTotalDelayMs(3000)
+      } else {
+        services.setExactTotalDelayMs(-1)
+      }
+      log(`Exact total mode -> ${val}; reloading catalog...`)
+      void services.catalog.reload()
+    },
+  ),
+)
+
+controlsEl.appendChild(
+  makeButton('Resolve Exact', () => {
+    services.resolveExactTotal()
+    log('Resolved exact total manually')
+  }),
 )
 
 controlsEl.appendChild(makeButton('Open', () => app?.open()))

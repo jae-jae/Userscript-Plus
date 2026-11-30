@@ -6,6 +6,7 @@ const messages: Partial<Messages> = {
   'app.tagline': '現在のサイト向けユーザースクリプト',
 
   'toast.scriptsForSite_other': '{domain} 向けのスクリプトが {formattedCount} 件あります',
+  'count.atLeast': '{count}+',
 
   'panel.ariaLabel': '{domain} の Userscript+ スクリプト',
   'panel.total_other': '{formattedCount} 件',
