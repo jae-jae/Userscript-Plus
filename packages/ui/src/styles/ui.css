@@ -271,6 +271,66 @@
   font-size: 9.5px;
 }
 
+/* Logo → count: the four tiles converge and spin away while the number rises into place. */
+.usp-ring-center {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.usp-ring-center > * {
+  grid-area: 1 / 1;
+}
+
+.usp-ring-logo {
+  display: inline-flex;
+  color: var(--usp-text);
+  --usp-mark-accent: var(--usp-accent);
+  transition:
+    opacity 260ms var(--usp-ease) 60ms,
+    transform 420ms var(--usp-ease);
+}
+
+.usp-ring-logo rect {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 420ms var(--usp-ease);
+}
+
+.usp-ring-center .usp-ring-count {
+  transition:
+    opacity 300ms var(--usp-ease) 140ms,
+    transform 460ms var(--usp-ease) 120ms;
+}
+
+.usp-ring-center[data-phase="count"] .usp-ring-logo {
+  opacity: 0;
+  transform: scale(0.6) rotate(45deg);
+}
+
+.usp-ring-center[data-phase="count"] .usp-ring-logo rect:nth-child(1) {
+  transform: translate(40%, 40%) scale(0.45);
+}
+
+.usp-ring-center[data-phase="count"] .usp-ring-logo rect:nth-child(2) {
+  transform: translate(-40%, 40%) scale(0.45);
+}
+
+.usp-ring-center[data-phase="count"] .usp-ring-logo rect:nth-child(3) {
+  transform: translate(40%, -40%) scale(0.45);
+}
+
+.usp-ring-center[data-phase="count"] .usp-ring-logo rect:nth-child(4) {
+  transform: translate(-40%, -40%) scale(0.45);
+}
+
+.usp-ring-center[data-phase="logo"] .usp-ring-count {
+  opacity: 0;
+  transform: translateY(6px) scale(0.7);
+}
+
 /* Backdrop & Panel */
 .usp-backdrop {
   position: fixed;

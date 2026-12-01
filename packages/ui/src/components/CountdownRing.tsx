@@ -7,8 +7,10 @@ import {
   clampBadgeOffsetY,
   formatCatalogTotal,
   getCornerPositionStyle,
+  prefersReducedMotion,
 } from '../utils/format'
 import { AnimatedCount } from './AnimatedCount'
+import { LogoIcon } from './Icons'
 
 interface CountdownRingProps {
   services: AppServices
@@ -18,6 +20,8 @@ interface CountdownRingProps {
 }
 
 const HOVER_OPEN_DELAY_MS = 300
+/** The ring first shows the logo, then morphs into the script count. */
+const LOGO_DWELL_MS = 700
 const RING_SIZE = 40
 const RING_STROKE = 2.5
 const RING_RADIUS = (RING_SIZE - RING_STROKE * 2) / 2 // 17.5px
@@ -57,6 +61,15 @@ export function CountdownRing({ services, ringRef, onOpen, onDismiss }: Countdow
   const { isPill, sizeAttr } = getPillLayout(compactCount)
 
   const dragOffsetY = useSignal<number | null>(null)
+  const phase = useSignal<'logo' | 'count'>(prefersReducedMotion() ? 'count' : 'logo')
+
+  useEffect(() => {
+    if (phase.peek() === 'count') return
+    const timer = setTimeout(() => {
+      phase.value = 'count'
+    }, LOGO_DWELL_MS)
+    return () => clearTimeout(timer)
+  }, [])
   const pillWidthSig = useSignal<number>(Math.max(RING_SIZE, compactCount.length * 8 + 20))
 
   const progressRef = useRef<SVGGeometryElement | null>(null)
@@ -431,6 +444,7 @@ export function CountdownRing({ services, ringRef, onOpen, onDismiss }: Countdow
       data-corner={settings.badge.corner}
       data-mode={settings.notify.mode}
       data-pill={isPill ? 'true' : 'false'}
+      data-phase={phase.value}
       data-dragging={dragOffsetY.value !== null ? 'true' : 'false'}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
@@ -505,8 +519,13 @@ export function CountdownRing({ services, ringRef, onOpen, onDismiss }: Countdow
           </>
         )}
       </svg>
-      <span class="usp-ring-count usp-mono" data-size={sizeAttr}>
-        <AnimatedCount value={compactCount} />
+      <span class="usp-ring-center" data-phase={phase.value}>
+        <span class="usp-ring-logo" aria-hidden="true">
+          <LogoIcon size={18} />
+        </span>
+        <span class="usp-ring-count usp-mono" data-size={sizeAttr}>
+          <AnimatedCount value={compactCount} />
+        </span>
       </span>
     </button>
   )

@@ -25,6 +25,46 @@ describe('mountApp & page/popup lifecycle', () => {
     mounted = null
   })
 
+  it('shows the logo first, then switches the ring to the script count', async () => {
+    vi.useFakeTimers()
+    try {
+      const { shadow } = createShadowHost()
+      const services = createFakeServices({
+        scripts: [makeFakeScript(0), makeFakeScript(1), makeFakeScript(2)],
+      })
+      await services.catalog.init()
+      mounted = mountApp(shadow, services, { mode: 'page' })
+
+      const ring = shadow.querySelector('.usp-ring') as HTMLButtonElement
+      const center = ring.querySelector('.usp-ring-center') as HTMLElement
+      expect(ring.getAttribute('data-phase')).toBe('logo')
+      expect(center.getAttribute('data-phase')).toBe('logo')
+      expect(center.querySelector('.usp-ring-logo svg')).not.toBeNull()
+      expect(center.querySelector('.usp-ring-logo')?.getAttribute('aria-hidden')).toBe('true')
+      // The accessible name is the count from the start; the logo is decorative.
+      expect(ring.getAttribute('aria-label')).toBe('3 scripts for github.com')
+
+      await vi.advanceTimersByTimeAsync(650)
+      expect(ring.getAttribute('data-phase')).toBe('logo')
+      await vi.advanceTimersByTimeAsync(100)
+      expect(ring.getAttribute('data-phase')).toBe('count')
+      expect(center.getAttribute('data-phase')).toBe('count')
+      expect(center.querySelector('.usp-ring-count')?.textContent).toBe('3')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('skips the logo phase with reduced motion', async () => {
+    setMockReducedMotion(true)
+    const { shadow } = createShadowHost()
+    const services = createFakeServices({ scripts: [makeFakeScript(0)] })
+    await services.catalog.init()
+    mounted = mountApp(shadow, services, { mode: 'page' })
+    const ring = shadow.querySelector('.usp-ring') as HTMLButtonElement
+    expect(ring.getAttribute('data-phase')).toBe('count')
+  })
+
   it('injects styles into ShadowRoot and cleans up DOM and styles on destroy', async () => {
     const { shadow } = createShadowHost()
     const services = createFakeServices({
