@@ -8,6 +8,14 @@
 
 <p align="center"><img src="docs/media/userscript-plus-en.gif" width="960" alt="Userscript+ on github.com: a countdown ring shows 1,309 scripts, hovering opens the list, sorting, searching, opening details and installing a script"></p>
 
+## Sponsors
+
+<a href="https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=jaejae_github_sponsorships"><img src="docs/media/byteful-banner.png" alt="Byteful — Ethical Residential, Mobile, ISP & Datacenter Proxies" width="100%"></a>
+
+[Byteful](https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=jaejae_github_sponsorships) supplies ethical residential, mobile, ISP, and datacenter proxies, plus scraping and AI automation tools.
+
+Use code `JAEJAE`: 10% off residential proxies. [Get your proxies now →](https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=jaejae_github_sponsorships)
+
 ## Why Userscript+
 
 Most sites have userscripts that make them better, but you rarely know they exist. Userscript+ checks
