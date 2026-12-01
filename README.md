@@ -11,8 +11,8 @@
 ## Why Userscript+
 
 Most sites have userscripts that make them better, but you rarely know they exist. Userscript+ checks
-[Greasy Fork](https://greasyfork.org) for the site you are visiting and quietly tells you how many
-scripts it found. When you are curious, the list is one hover away.
+script sources such as [Greasy Fork](https://greasyfork.org) for the site you are visiting and quietly
+tells you how many scripts it found. When you are curious, the list is one hover — or one tap — away.
 
 - **Quiet by default.** A small ring in the corner shows the number of scripts and counts down for a
   few seconds, then disappears. Rest the pointer on it to open the list; close the list and it stays
@@ -28,10 +28,26 @@ scripts it found. When you are curious, the list is one hover away.
   the site, not only the first page.
 - **Fast.** Requests start as the page starts loading, in parallel; the ring appears as soon as the
   first results arrive (the exact total fills in a moment later), and results are cached.
+- **Works on phones.** On small screens the list opens as a bottom sheet with a grab handle, rows switch
+  to a compact layout (name, description, then installs and last update), and tapping the ring opens it. See
+  [On a phone](#on-a-phone) for setup.
+- **Multiple script sources.** Results from every enabled source are merged and de-duplicated into
+  one list, and each script's details show where it comes from. See [Script sources](#script-sources).
 - **Fits any page.** Runs in an isolated Shadow DOM, works on sites with strict Content Security
   Policies, never lets your typing trigger the site's own shortcuts, and follows your light or dark
-  theme. On phones the list becomes a bottom sheet.
+  theme.
 - **8 languages.** English, 简体中文, 繁體中文, 日本語, Русский, Français, Türkçe and Italiano.
+
+## Script sources
+
+| Source                                | Content                 | Default | Notes                                                                     |
+| ------------------------------------- | ----------------------- | ------- | ------------------------------------------------------------------------- |
+| [Greasy Fork](https://greasyfork.org) | General userscripts     | On      | The largest public userscript library; exact per-site totals              |
+| [Sleazy Fork](https://sleazyfork.org) | Adult (18+) userscripts | Off     | Turn it on in **Settings → Script sources**; asks for an 18+ confirmation |
+
+Sources are plugins. Adding one (for example a site with a per-site JSON API) takes a small module —
+see [`packages/sources/README.md`](packages/sources/README.md). OpenUserJS is not included because it
+has no per-site API.
 
 ## Install
 
@@ -54,10 +70,20 @@ Download the package for Chrome, Edge or Firefox from the
 
 The extension also shows the count on its toolbar icon and opens the list from the toolbar.
 
+### On a phone
+
+Use a mobile browser that can run a userscript manager — for example **Firefox for Android** with the
+[Tampermonkey](https://addons.mozilla.org/firefox/addon/tampermonkey/) or
+[Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/) add-on — then install
+**[userscript-plus.user.js](https://github.com/jae-jae/Userscript-Plus/releases/latest/download/userscript-plus.user.js)**
+as above. The interface is designed and tested at phone sizes; other mobile userscript apps (such as
+those for iOS Safari) are untested.
+
 ## Using it
 
-- **The ring**: appears in the bottom-right corner when scripts exist for the site. Rest the pointer on
-  it (or click it) to open the list. While the first page is in, it may show an estimate such as `100+`.
+- **The ring**: appears in the bottom-right corner when scripts exist for the site, showing the logo
+  and then the number of scripts. Rest the pointer on it or click it — on a phone, tap it — to open the
+  list. While the first page is in, it may show an estimate such as `100+`.
 - **Close** with × or `Esc` — Userscript+ stays out of the way until you reload the page. To open it
   again, use **Open Userscript+** in your userscript manager's menu.
 - **Install**: hover a row and click the green **Install** button; your userscript manager takes over.
