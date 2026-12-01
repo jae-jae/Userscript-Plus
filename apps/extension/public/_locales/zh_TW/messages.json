@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Userscript+",
+    "description": "Extension name; keep it the same in every language."
+  },
+  "extDescription": {
+    "message": "顯示目前網站可用的所有使用者腳本，一目了然地比較，一鍵安裝。",
+    "description": "Store and extensions-page description, at most 132 characters."
+  },
+  "actionTitle": {
+    "message": "Userscript+：目前網站的腳本",
+    "description": "Tooltip of the toolbar button."
+  },
+  "contextMenuShowPanel": {
+    "message": "開啟 Userscript+ 面板",
+    "description": "Page context menu item that opens the Userscript+ panel."
+  }
+}

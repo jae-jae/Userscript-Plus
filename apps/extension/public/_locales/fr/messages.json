@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Userscript+",
+    "description": "Extension name; keep it the same in every language."
+  },
+  "extDescription": {
+    "message": "Affiche tous les scripts utilisateur du site visité : comparez-les d’un coup d’œil et installez-en un en un clic.",
+    "description": "Store and extensions-page description, at most 132 characters."
+  },
+  "actionTitle": {
+    "message": "Userscript+ : scripts pour ce site",
+    "description": "Tooltip of the toolbar button."
+  },
+  "contextMenuShowPanel": {
+    "message": "Afficher le panneau Userscript+",
+    "description": "Page context menu item that opens the Userscript+ panel."
+  }
+}

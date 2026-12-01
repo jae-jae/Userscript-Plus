@@ -30,13 +30,15 @@ export default defineConfig({
   imports: false,
   manifestVersion: 3,
   manifest: ({ browser }) => ({
-    name: 'Userscript+',
-    description: 'Show all userscripts available for the current site.',
+    // Localized through public/_locales/<lang>/messages.json (en is the default).
+    default_locale: 'en',
+    name: '__MSG_extName__',
+    description: '__MSG_extDescription__',
     version: pkg.version,
     homepage_url: 'https://github.com/jae-jae/Userscript-Plus',
     icons: ICONS,
     action: {
-      default_title: 'Userscript+',
+      default_title: '__MSG_actionTitle__',
       default_icon: ICONS,
     },
     permissions: ['storage', 'activeTab', 'contextMenus'],
@@ -46,10 +48,14 @@ export default defineConfig({
           browser_specific_settings: {
             gecko: {
               id: 'userscript-plus@jae-jae.github.io',
-              strict_min_version: '128.0',
+              // data_collection_permissions needs Firefox 140+ (Android 142+).
+              strict_min_version: '140.0',
               data_collection_permissions: {
                 required: ['none'],
               },
+            },
+            gecko_android: {
+              strict_min_version: '142.0',
             },
           },
         }
@@ -73,6 +79,10 @@ export default defineConfig({
     },
   }),
   hooks: {
+    // WXT takes action.default_title from the popup's <title>; use the localized message instead.
+    'build:manifestGenerated': (_wxt, manifest) => {
+      if (manifest.action) manifest.action.default_title = '__MSG_actionTitle__'
+    },
     'vite:build:extendConfig': (_entrypoints, config) => {
       stripUnimportPlugin(config.plugins)
     },

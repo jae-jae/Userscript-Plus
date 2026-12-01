@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "Userscript+",
+    "description": "Extension name; keep it the same in every language."
+  },
+  "extDescription": {
+    "message": "显示当前网站可用的所有油猴脚本，一目了然地比较，一键安装。",
+    "description": "Store and extensions-page description, at most 132 characters."
+  },
+  "actionTitle": {
+    "message": "Userscript+：当前网站的脚本",
+    "description": "Tooltip of the toolbar button."
+  },
+  "contextMenuShowPanel": {
+    "message": "打开 Userscript+ 面板",
+    "description": "Page context menu item that opens the Userscript+ panel."
+  }
+}

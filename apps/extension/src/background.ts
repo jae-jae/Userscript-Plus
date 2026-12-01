@@ -147,7 +147,7 @@ function registerContextMenu(): void {
     browser.contextMenus?.create(
       {
         id: CONTEXT_MENU_ID,
-        title: 'Show Userscript+ panel',
+        title: browser.i18n.getMessage('contextMenuShowPanel') || 'Show Userscript+ panel',
         contexts: ['page'],
       },
       () => {
