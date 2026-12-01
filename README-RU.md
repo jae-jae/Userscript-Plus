@@ -8,6 +8,14 @@
 
 <p align="center"><img src="docs/media/userscript-plus-en.gif" width="960" alt="Userscript+ на github.com: кольцо с обратным отсчётом показывает 1 309 скриптов, наведение открывает список, сортировка, поиск, подробности и установка скрипта"></p>
 
+## Спонсоры
+
+<a href="https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=jaejae_github_sponsorships"><img src="docs/media/byteful-banner.png" alt="Byteful — Этичные резидентские, мобильные, ISP и серверные прокси" width="100%"></a>
+
+[Byteful](https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=jaejae_github_sponsorships) предоставляет этичные резидентские, мобильные, ISP и дата-центр прокси, а также инструменты для веб-скрейпинга и ИИ-автоматизации.
+
+Используйте промокод `JAEJAE`: скидка 10% на резидентские прокси. [Получить прокси →](https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=jaejae_github_sponsorships)
+
 ## Зачем Userscript+
 
 Для многих сайтов есть пользовательские скрипты, которые делают их удобнее, но о них редко знают.

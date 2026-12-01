@@ -8,6 +8,14 @@
 
 <p align="center"><img src="docs/media/userscript-plus-zh-CN.gif" width="960" alt="Userscript+ 在 github.com 上：倒计时圆环显示 1,309 个脚本，悬停打开列表，排序、搜索、展开详情并安装脚本"></p>
 
+## 赞助商
+
+<a href="https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=jaejae_github_sponsorships"><img src="docs/media/byteful-banner.png" alt="Byteful — 合规住宅、移动、ISP 与数据中心代理" width="100%"></a>
+
+[Byteful](https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=jaejae_github_sponsorships) 提供合规的住宅、移动、ISP 和数据中心代理，以及网页抓取和 AI 自动化工具。
+
+使用优惠码 `JAEJAE`：住宅代理享 9 折优惠。[立即获取代理 →](https://byteful.com/?utm_source=github&utm_medium=github-sponsor&utm_campaign=jaejae_github_sponsorships)
+
 ## 为什么用 Userscript+
 
 很多网站都有能让它更好用的用户脚本，只是你通常不知道它们存在。Userscript+ 会在
