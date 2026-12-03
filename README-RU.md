@@ -71,6 +71,8 @@ Userscript+ ищет скрипты для открытого сайта в ис
 
 ### Расширение для браузера
 
+<p align="center"><img src="docs/media/userscript-plus-extension-en.png" width="880" alt="Расширение Userscript+ на github.com: значок на панели показывает 1.3K, во всплывающем окне — скрипты для сайта"></p>
+
 | Браузер | Установка                                                                                                                  |
 | ------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Chrome  | [Интернет-магазин Chrome](https://chromewebstore.google.com/detail/userscript+/mdoknllmnonnnpkedlmpkhganepijdpm)           |

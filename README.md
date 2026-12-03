@@ -71,6 +71,8 @@ straight from the latest GitHub release.
 
 ### Browser extension
 
+<p align="center"><img src="docs/media/userscript-plus-extension-en.png" width="880" alt="Userscript+ extension on github.com: the toolbar icon shows a 1.3K badge and the popup lists the scripts for the site"></p>
+
 | Browser | Install                                                                                                                 |
 | ------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Chrome  | [Chrome Web Store](https://chromewebstore.google.com/detail/userscript+/mdoknllmnonnnpkedlmpkhganepijdpm)               |

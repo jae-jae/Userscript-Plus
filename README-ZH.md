@@ -62,6 +62,8 @@
 
 ### 浏览器扩展
 
+<p align="center"><img src="docs/media/userscript-plus-extension-zh-CN.png" width="880" alt="Userscript+ 扩展在 github.com 上：工具栏图标显示 1.3K 角标，弹窗列出该网站的脚本"></p>
+
 | 浏览器  | 安装                                                                                                                   |
 | ------- | ---------------------------------------------------------------------------------------------------------------------- |
 | Chrome  | [Chrome 应用商店](https://chromewebstore.google.com/detail/userscript+/mdoknllmnonnnpkedlmpkhganepijdpm)               |
