@@ -63,29 +63,36 @@ has no per-site API.
 
 1. Install a userscript manager: [Tampermonkey](https://www.tampermonkey.net/),
    [Violentmonkey](https://violentmonkey.github.io/) or [ScriptCat](https://docs.scriptcat.org/).
-2. Install **[userscript-plus.user.js](https://github.com/jae-jae/Userscript-Plus/releases/latest/download/userscript-plus.user.js)**.
-   Your manager will keep it up to date.
+2. Install **[Userscript+ from Greasy Fork](https://greasyfork.org/scripts/608380-userscript-show-site-all-userjs)**. Your manager will keep it up to date.
+
+You can also install
+[userscript-plus.user.js](https://github.com/jae-jae/Userscript-Plus/releases/latest/download/userscript-plus.user.js)
+straight from the latest GitHub release.
 
 ### Browser extension
 
-Download the package for Chrome, Edge or Firefox from the
-[latest release](https://github.com/jae-jae/Userscript-Plus/releases/latest), unzip it, and load it:
+| Browser | Install                                                                                                                 |
+| ------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Chrome  | [Chrome Web Store](https://chromewebstore.google.com/detail/userscript+/mdoknllmnonnnpkedlmpkhganepijdpm)               |
+| Edge    | [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/userscript/aglcjkpdaanhpefahebgfnmlmhfdjkon) |
+| Firefox | In review on Firefox Add-ons — load it manually for now (below)                                                         |
+
+The extension also shows the count on its toolbar icon and opens the list from the toolbar.
+
+To load a release package by hand, download it from the [latest release](https://github.com/jae-jae/Userscript-Plus/releases/latest), unzip it, and:
 
 - **Chrome / Edge**: open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**,
   click **Load unpacked** and pick the unzipped folder.
 - **Firefox**: open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick
   `manifest.json` in the unzipped folder.
 
-The extension also shows the count on its toolbar icon and opens the list from the toolbar.
-
 ### On a phone
 
 Use a mobile browser that can run a userscript manager — for example **Firefox for Android** with the
 [Tampermonkey](https://addons.mozilla.org/firefox/addon/tampermonkey/) or
 [Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/) add-on — then install
-**[userscript-plus.user.js](https://github.com/jae-jae/Userscript-Plus/releases/latest/download/userscript-plus.user.js)**
-as above. The interface is designed and tested at phone sizes; other mobile userscript apps (such as
-those for iOS Safari) are untested.
+**[Userscript+ from Greasy Fork](https://greasyfork.org/scripts/608380-userscript-show-site-all-userjs)** as above. The interface is designed and tested at phone sizes;
+other mobile userscript apps (such as those for iOS Safari) are untested.
 
 ## Using it
 

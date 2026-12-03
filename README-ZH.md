@@ -55,27 +55,34 @@
 
 1. 先安装用户脚本管理器：[Tampermonkey](https://www.tampermonkey.net/)、
    [Violentmonkey](https://violentmonkey.github.io/) 或 [ScriptCat（脚本猫）](https://docs.scriptcat.org/)。
-2. 安装 **[userscript-plus.user.js](https://github.com/jae-jae/Userscript-Plus/releases/latest/download/userscript-plus.user.js)**，
-   之后管理器会自动更新。
+2. 从 **[Greasy Fork 安装 Userscript+](https://greasyfork.org/scripts/608380-userscript-show-site-all-userjs)**，之后管理器会自动更新。
+
+也可以直接从 GitHub 最新发布安装
+[userscript-plus.user.js](https://github.com/jae-jae/Userscript-Plus/releases/latest/download/userscript-plus.user.js)。
 
 ### 浏览器扩展
 
-从 [最新发布](https://github.com/jae-jae/Userscript-Plus/releases/latest) 下载 Chrome、Edge 或 Firefox
-的安装包，解压后加载：
+| 浏览器  | 安装                                                                                                                   |
+| ------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Chrome  | [Chrome 应用商店](https://chromewebstore.google.com/detail/userscript+/mdoknllmnonnnpkedlmpkhganepijdpm)               |
+| Edge    | [Microsoft Edge 加载项](https://microsoftedge.microsoft.com/addons/detail/userscript/aglcjkpdaanhpefahebgfnmlmhfdjkon) |
+| Firefox | Firefox 附加组件商店审核中，暂时请手动加载（见下方）                                                                   |
+
+扩展版还会在工具栏图标上显示脚本数量，并可以从工具栏打开列表。
+
+如需手动加载发布包，从 [最新发布](https://github.com/jae-jae/Userscript-Plus/releases/latest) 下载并解压后：
 
 - **Chrome / Edge**：打开 `chrome://extensions`（或 `edge://extensions`），开启**开发者模式**，
   点击**加载已解压的扩展程序**，选择解压后的文件夹。
 - **Firefox**：打开 `about:debugging#/runtime/this-firefox`，点击**临时载入附加组件…**，
   选择解压文件夹中的 `manifest.json`。
 
-扩展版还会在工具栏图标上显示脚本数量，并可以从工具栏打开列表。
-
 ### 在手机上使用
 
 使用能运行脚本管理器的手机浏览器，例如安卓上的 **Firefox**，装上
 [Tampermonkey](https://addons.mozilla.org/firefox/addon/tampermonkey/) 或
-[Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/) 附加组件，再按上面的方法安装
-**[userscript-plus.user.js](https://github.com/jae-jae/Userscript-Plus/releases/latest/download/userscript-plus.user.js)**。
+[Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/) 附加组件，再按上面的方法
+**[从 Greasy Fork 安装 Userscript+](https://greasyfork.org/scripts/608380-userscript-show-site-all-userjs)**。
 界面已按手机尺寸设计和测试；其他手机端脚本应用（例如 iOS Safari 上的）尚未测试。
 
 ## 使用

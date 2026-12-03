@@ -63,29 +63,37 @@ Userscript+ ищет скрипты для открытого сайта в ис
 
 1. Установите менеджер скриптов: [Tampermonkey](https://www.tampermonkey.net/),
    [Violentmonkey](https://violentmonkey.github.io/) или [ScriptCat](https://docs.scriptcat.org/).
-2. Установите **[userscript-plus.user.js](https://github.com/jae-jae/Userscript-Plus/releases/latest/download/userscript-plus.user.js)** —
-   менеджер будет обновлять его сам.
+2. Установите **[Userscript+ с Greasy Fork](https://greasyfork.org/scripts/608380-userscript-show-site-all-userjs)** — менеджер будет обновлять его сам.
+
+Можно также установить
+[userscript-plus.user.js](https://github.com/jae-jae/Userscript-Plus/releases/latest/download/userscript-plus.user.js)
+напрямую из последнего релиза на GitHub.
 
 ### Расширение для браузера
 
-Скачайте пакет для Chrome, Edge или Firefox из
-[последнего релиза](https://github.com/jae-jae/Userscript-Plus/releases/latest), распакуйте и загрузите:
+| Браузер | Установка                                                                                                                  |
+| ------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Chrome  | [Интернет-магазин Chrome](https://chromewebstore.google.com/detail/userscript+/mdoknllmnonnnpkedlmpkhganepijdpm)           |
+| Edge    | [Надстройки Microsoft Edge](https://microsoftedge.microsoft.com/addons/detail/userscript/aglcjkpdaanhpefahebgfnmlmhfdjkon) |
+| Firefox | На проверке в Firefox Add-ons — пока загрузите вручную (ниже)                                                              |
+
+Расширение также показывает число скриптов на значке в панели инструментов.
+
+Чтобы загрузить пакет вручную, скачайте его из
+[последнего релиза](https://github.com/jae-jae/Userscript-Plus/releases/latest), распакуйте и:
 
 - **Chrome / Edge**: откройте `chrome://extensions` (или `edge://extensions`), включите
   **Режим разработчика**, нажмите **Загрузить распакованное расширение** и выберите папку.
 - **Firefox**: откройте `about:debugging#/runtime/this-firefox`, нажмите
   **Загрузить временное дополнение…** и выберите `manifest.json` в распакованной папке.
 
-Расширение также показывает число скриптов на значке в панели инструментов.
-
 ### На телефоне
 
 Нужен мобильный браузер с менеджером скриптов — например, **Firefox для Android** с дополнением
 [Tampermonkey](https://addons.mozilla.org/firefox/addon/tampermonkey/) или
 [Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/); затем установите
-**[userscript-plus.user.js](https://github.com/jae-jae/Userscript-Plus/releases/latest/download/userscript-plus.user.js)**,
-как описано выше. Интерфейс спроектирован и проверен на размерах телефона; другие мобильные приложения
-для скриптов (например, для Safari на iOS) не тестировались.
+**[Userscript+ с Greasy Fork](https://greasyfork.org/scripts/608380-userscript-show-site-all-userjs)**, как описано выше. Интерфейс спроектирован и проверен на размерах
+телефона; другие мобильные приложения для скриптов (например, для Safari на iOS) не тестировались.
 
 ## Использование
 
