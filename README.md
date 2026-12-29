@@ -90,14 +90,19 @@ You can also load a release package by hand: download it from the [latest releas
 
 ### On a phone
 
-Use a mobile browser that can run a userscript manager — for example **Firefox for Android** with the
-[Tampermonkey](https://addons.mozilla.org/firefox/addon/tampermonkey/) or
-[Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/) add-on — then install
-**[Userscript+ from Greasy Fork](https://greasyfork.org/scripts/608380-userscript-show-site-all-userjs)** as above. The interface is designed and tested at phone sizes;
-other mobile userscript apps (such as those for iOS Safari) are untested.
+- **Run userscripts on iPhone & iPad → [Tide Browser](https://tide.1team.top/)**: a free, ad-free
+  native browser for iPhone and iPad (iOS 26+ / iPadOS 26+) with native userscript support
+  (compatible with common `GM_*` / `GM.*` APIs) and **built-in Userscript+** ready to install and
+  enable in one tap.
+- **Android**: use a mobile browser that can run a userscript manager — for example **Firefox for
+  Android** with the [Tampermonkey](https://addons.mozilla.org/firefox/addon/tampermonkey/) or
+  [Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/) add-on — then install
+  **[Userscript+ from Greasy Fork](https://greasyfork.org/scripts/608380-userscript-show-site-all-userjs)**
+  as above. On Firefox for Android you can also install the extension directly from
+  [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/userscript-plus-jae-jae/), which lists
+  it as compatible with Firefox for Android 142 or newer.
 
-On Firefox for Android you can also install the extension from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/userscript-plus-jae-jae/), which lists it as
-compatible with Firefox for Android 142 or newer.
+The interface is designed and tested at phone sizes.
 
 ## Using it
 

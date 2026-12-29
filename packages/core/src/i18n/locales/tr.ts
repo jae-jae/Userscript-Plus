@@ -133,6 +133,8 @@ const messages: Partial<Messages> = {
   'settings.hiddenSites': 'Gizlenen siteler',
   'settings.hiddenSites.empty': 'Gizlenen site yok',
   'settings.hiddenSites.remove': '{host} sitesini kaldır',
+  'settings.mobile.tideTitle': 'iPhone ve iPad’de kullanıcı betiklerini çalıştırın → Tide Browser',
+  'settings.mobile.tideDesc': 'Userscript+ yerleşik, ücretsiz ve reklamsız yerel iOS ve iPadOS tarayıcısı',
   'settings.reset': 'Tüm ayarları sıfırla',
   'settings.reset.confirmTitle': 'Tüm ayarlar varsayılanlara sıfırlansın mı?',
   'settings.reset.confirm': 'Sıfırlamayı onayla',

@@ -140,6 +140,9 @@ const rawMessages: Partial<Messages> & PluralMessages<'few' | 'many'> = {
   'settings.hiddenSites': 'Скрытые сайты',
   'settings.hiddenSites.empty': 'Нет скрытых сайтов',
   'settings.hiddenSites.remove': 'Удалить {host}',
+  'settings.mobile.tideTitle': 'Запуск пользовательских скриптов на iPhone и iPad → Tide Browser',
+  'settings.mobile.tideDesc':
+    'Бесплатный нативный браузер без рекламы для iOS и iPadOS со встроенным Userscript+',
   'settings.reset': 'Сбросить все настройки',
   'settings.reset.confirmTitle': 'Сбросить все настройки по умолчанию?',
   'settings.reset.confirm': 'Подтвердить сброс',

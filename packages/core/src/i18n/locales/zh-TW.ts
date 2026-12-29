@@ -130,6 +130,8 @@ const messages: Partial<Messages> = {
   'settings.hiddenSites': '已隱藏的網站',
   'settings.hiddenSites.empty': '沒有已隱藏的網站',
   'settings.hiddenSites.remove': '移除 {host}',
+  'settings.mobile.tideTitle': '在 iPhone / iPad 上執行油猴腳本 → 潮汐瀏覽器',
+  'settings.mobile.tideDesc': '免費無廣告原生瀏覽器，內建推薦 Userscript+ 一鍵啟用',
   'settings.reset': '重設所有設定',
   'settings.reset.confirmTitle': '確定要將所有設定重設為預設值嗎？',
   'settings.reset.confirm': '確認重設',

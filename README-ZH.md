@@ -81,14 +81,14 @@
 
 ### 在手机上使用
 
-使用能运行脚本管理器的手机浏览器，例如安卓上的 **Firefox**，装上
-[Tampermonkey](https://addons.mozilla.org/firefox/addon/tampermonkey/) 或
-[Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/) 附加组件，再按上面的方法
-**[从 Greasy Fork 安装 Userscript+](https://greasyfork.org/scripts/608380-userscript-show-site-all-userjs)**。
-界面已按手机尺寸设计和测试；其他手机端脚本应用（例如 iOS Safari 上的）尚未测试。
+- **在 iPhone / iPad 上运行油猴脚本 → [潮汐浏览器](https://tide.1team.top/zh/)**：面向 iPhone 与 iPad（iOS 26+ / iPadOS 26+）的免费无广告原生浏览器，原生兼容常用 `GM_*` / `GM.*` 油猴接口，并在「更多 → 油猴脚本」中**内置推荐 Userscript+**，一键即可安装启用。
+- **Android**：使用能运行脚本管理器的手机浏览器，例如安卓上的 **Firefox**，装上
+  [Tampermonkey](https://addons.mozilla.org/firefox/addon/tampermonkey/) 或
+  [Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/) 附加组件，再按上面的方法
+  **[从 Greasy Fork 安装 Userscript+](https://greasyfork.org/scripts/608380-userscript-show-site-all-userjs)**；
+  也可以直接从 [Firefox 附加组件](https://addons.mozilla.org/firefox/addon/userscript-plus-jae-jae/) 安装扩展版（商店标注兼容 Firefox for Android 142 及以上版本）。
 
-安卓上的 Firefox 也可以直接从 [Firefox 附加组件](https://addons.mozilla.org/firefox/addon/userscript-plus-jae-jae/) 安装扩展版：商店标注兼容 Firefox for Android 142
-及以上版本。
+界面已按手机尺寸设计与适配。
 
 ## 使用
 

@@ -252,3 +252,12 @@ export function AlertIcon(props: IconProps): JSX.Element {
     </Svg>
   )
 }
+
+export function SmartphoneIcon(props: IconProps): JSX.Element {
+  return (
+    <Svg {...props}>
+      <rect x="6" y="2" width="12" height="20" rx="2" ry="2" />
+      <path d="M12 18h.01" />
+    </Svg>
+  )
+}

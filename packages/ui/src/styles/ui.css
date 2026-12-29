@@ -1690,6 +1690,72 @@
   color: var(--usp-text-3);
 }
 
+.usp-promo-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  color: var(--usp-text);
+  text-decoration: none;
+  transition: background-color var(--usp-t1) var(--usp-ease);
+}
+
+.usp-promo-link:hover {
+  background: var(--usp-bg-2);
+}
+
+.usp-promo-link:focus-visible {
+  outline-offset: -2px;
+}
+
+.usp-promo-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--usp-radius-control);
+  background: var(--usp-accent-soft);
+  color: var(--usp-accent);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.usp-promo-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.usp-promo-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--usp-text);
+  line-height: 1.35;
+}
+
+.usp-promo-desc {
+  font-size: 12px;
+  color: var(--usp-text-2);
+  line-height: 1.4;
+}
+
+.usp-promo-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--usp-text-3);
+  flex: none;
+  transition:
+    color var(--usp-t1) var(--usp-ease),
+    transform var(--usp-t1) var(--usp-ease);
+}
+
+.usp-promo-link:hover .usp-promo-arrow {
+  color: var(--usp-accent);
+  transform: translate(1px, -1px);
+}
+
 /* Keyframes */
 @keyframes usp-fade-in {
   from {

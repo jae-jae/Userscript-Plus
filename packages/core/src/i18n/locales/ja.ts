@@ -131,6 +131,8 @@ const messages: Partial<Messages> = {
   'settings.hiddenSites': '非表示サイト',
   'settings.hiddenSites.empty': '非表示のサイトはありません',
   'settings.hiddenSites.remove': '{host} を削除',
+  'settings.mobile.tideTitle': 'iPhone / iPad でユーザースクリプトを実行 → Tide Browser',
+  'settings.mobile.tideDesc': '無料・広告なしの iOS / iPadOS ネイティブブラウザ、Userscript+ を内蔵',
   'settings.reset': 'すべての設定をリセット',
   'settings.reset.confirmTitle': 'すべての設定を初期値に戻しますか？',
   'settings.reset.confirm': 'リセットする',

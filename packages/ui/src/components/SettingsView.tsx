@@ -9,7 +9,14 @@ import {
 } from '@usp/core'
 import type { JSX } from 'preact'
 import { isSourceEnabled } from '../utils/format'
-import { AlertIcon, ChevronLeftIcon, CloseIcon } from './Icons'
+import { AlertIcon, ArrowUpRightIcon, ChevronLeftIcon, CloseIcon, SmartphoneIcon } from './Icons'
+
+const TIDE_URL_ZH = 'https://tide.1team.top/zh/'
+const TIDE_URL_EN = 'https://tide.1team.top/'
+
+function getTideBrowserUrl(locale: LocaleCode): string {
+  return locale === 'zh-CN' || locale === 'zh-TW' ? TIDE_URL_ZH : TIDE_URL_EN
+}
 
 interface SettingsViewProps {
   services: AppServices
@@ -102,6 +109,13 @@ export function SettingsView({ services, animateClass, onBack }: SettingsViewPro
     confirmReset.value = false
     pendingNsfwSourceId.value = null
     void services.settings.reset()
+  }
+
+  const tideUrl = getTideBrowserUrl(i18n.locale.value)
+
+  const handleOpenTide = (event: MouseEvent) => {
+    event.preventDefault()
+    services.openUrl(tideUrl)
   }
 
   return (
@@ -299,6 +313,27 @@ export function SettingsView({ services, animateClass, onBack }: SettingsViewPro
             ))}
           </div>
         )}
+      </section>
+
+      <section class="usp-settings-group">
+        <a
+          href={tideUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="usp-promo-link"
+          onClick={handleOpenTide}
+        >
+          <span class="usp-promo-icon" aria-hidden="true">
+            <SmartphoneIcon size={15} />
+          </span>
+          <span class="usp-promo-body">
+            <span class="usp-promo-title">{i18n.t('settings.mobile.tideTitle')}</span>
+            <span class="usp-promo-desc">{i18n.t('settings.mobile.tideDesc')}</span>
+          </span>
+          <span class="usp-promo-arrow" aria-hidden="true">
+            <ArrowUpRightIcon size={15} />
+          </span>
+        </a>
       </section>
 
       <section class="usp-settings-group">

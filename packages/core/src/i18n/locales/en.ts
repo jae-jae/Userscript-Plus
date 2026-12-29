@@ -134,6 +134,8 @@ export const en = {
   'settings.hiddenSites': 'Hidden sites',
   'settings.hiddenSites.empty': 'No hidden sites',
   'settings.hiddenSites.remove': 'Remove {host}',
+  'settings.mobile.tideTitle': 'Run userscripts on iPhone & iPad → Tide Browser',
+  'settings.mobile.tideDesc': 'Free, ad-free native iOS & iPadOS browser with built-in Userscript+',
   'settings.reset': 'Reset all settings',
   'settings.reset.confirmTitle': 'Reset all settings to defaults?',
   'settings.reset.confirm': 'Confirm reset',

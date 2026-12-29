@@ -91,14 +91,19 @@ Userscript+ ищет скрипты для открытого сайта в ис
 
 ### На телефоне
 
-Нужен мобильный браузер с менеджером скриптов — например, **Firefox для Android** с дополнением
-[Tampermonkey](https://addons.mozilla.org/firefox/addon/tampermonkey/) или
-[Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/); затем установите
-**[Userscript+ с Greasy Fork](https://greasyfork.org/scripts/608380-userscript-show-site-all-userjs)**, как описано выше. Интерфейс спроектирован и проверен на размерах
-телефона; другие мобильные приложения для скриптов (например, для Safari на iOS) не тестировались.
+- **Запуск пользовательских скриптов на iPhone и iPad → [Tide Browser](https://tide.1team.top/)**:
+  бесплатный нативный браузер без рекламы для iPhone и iPad (iOS 26+ / iPadOS 26+) с нативной
+  поддержкой пользовательских скриптов (совместим с основными API `GM_*` и `GM.*`) и
+  **встроенным Userscript+**, который можно установить и включить в одно касание.
+- **Android**: используйте мобильный браузер с менеджером скриптов — например, **Firefox для
+  Android** с дополнением [Tampermonkey](https://addons.mozilla.org/firefox/addon/tampermonkey/) или
+  [Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/); затем установите
+  **[Userscript+ с Greasy Fork](https://greasyfork.org/scripts/608380-userscript-show-site-all-userjs)**,
+  как описано выше. В Firefox для Android можно также установить расширение напрямую из
+  [Дополнений Firefox](https://addons.mozilla.org/firefox/addon/userscript-plus-jae-jae/): там
+  указана совместимость с Firefox для Android 142 и новее.
 
-В Firefox для Android можно также установить расширение из [Дополнений Firefox](https://addons.mozilla.org/firefox/addon/userscript-plus-jae-jae/): там указана
-совместимость с Firefox для Android 142 и новее.
+Интерфейс спроектирован и проверен на размерах телефона.
 
 ## Использование
 

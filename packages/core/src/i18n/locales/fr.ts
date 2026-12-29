@@ -138,6 +138,8 @@ const rawMessages: Partial<Messages> & PluralMessages<'many'> = {
   'settings.hiddenSites': 'Sites masqués',
   'settings.hiddenSites.empty': 'Aucun site masqué',
   'settings.hiddenSites.remove': 'Retirer {host}',
+  'settings.mobile.tideTitle': 'Exécuter des scripts utilisateur sur iPhone et iPad → Tide Browser',
+  'settings.mobile.tideDesc': 'Navigateur natif iOS et iPadOS gratuit et sans pub, avec Userscript+ intégré',
   'settings.reset': 'Réinitialiser tous les paramètres',
   'settings.reset.confirmTitle': 'Réinitialiser tous les paramètres par défaut ?',
   'settings.reset.confirm': 'Confirmer la réinitialisation',

@@ -143,4 +143,52 @@ describe('settings view', () => {
       expect(services.settings.value.value.disabledHosts).toEqual([])
     })
   })
+
+  it('renders Tide Browser recommendation with locale-aware URL and opens it via services.openUrl', async () => {
+    const services = createFakeServices({
+      scripts: [makeFakeScript(0)],
+      initialSettings: { language: 'en' },
+    })
+    await services.catalog.init()
+
+    const { app, scope } = mountInSettingsView(services)
+    mounted = app
+
+    const promoLink = scope.getByRole('link', {
+      name: /Run userscripts on iPhone & iPad → Tide Browser/i,
+    }) as HTMLAnchorElement
+    expect(promoLink.getAttribute('href')).toBe('https://tide.1team.top/')
+    expect(promoLink.getAttribute('target')).toBe('_blank')
+    expect(promoLink.getAttribute('rel')).toBe('noopener noreferrer')
+    expect(scope.getByText(/Free, ad-free native iOS & iPadOS browser/i)).not.toBeNull()
+
+    fireEvent.click(promoLink)
+    expect(services.openedUrls).toEqual(['https://tide.1team.top/'])
+
+    const langSelect = scope.getByRole('combobox', { name: /Language/i })
+    fireEvent.change(langSelect, { target: { value: 'zh-CN' } })
+    await waitFor(() => {
+      expect(promoLink.getAttribute('href')).toBe('https://tide.1team.top/zh/')
+    })
+
+    fireEvent.click(promoLink)
+    expect(services.openedUrls).toEqual(['https://tide.1team.top/', 'https://tide.1team.top/zh/'])
+
+    fireEvent.change(langSelect, { target: { value: 'zh-TW' } })
+    await waitFor(() => {
+      expect(promoLink.getAttribute('href')).toBe('https://tide.1team.top/zh/')
+    })
+
+    fireEvent.change(langSelect, { target: { value: 'ja' } })
+    await waitFor(() => {
+      expect(promoLink.getAttribute('href')).toBe('https://tide.1team.top/')
+    })
+
+    fireEvent.click(promoLink)
+    expect(services.openedUrls).toEqual([
+      'https://tide.1team.top/',
+      'https://tide.1team.top/zh/',
+      'https://tide.1team.top/',
+    ])
+  })
 })
